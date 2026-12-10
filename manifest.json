@@ -1,0 +1,19 @@
+{
+  "name": "Block Duo: Blast & Crush",
+  "short_name": "Block Duo",
+  "description": "Block Blast ve Block Crush tek oyunda!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2c1a12",
+  "theme_color": "#3e2723",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

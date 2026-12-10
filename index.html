@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3e2723" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Block Duo: Blast & Crush</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg-dark: #2c1a12;
+      --bg-wood: #5d3a24;
+      --bg-panel: #432717;
+      --accent: #f2a63b;
+      --accent-glow: #ffd56b;
+      --text-light: #fff6e9;
+      --text-muted: #d7bfa8;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #54331f 0%, #24130b 100%);
+      color: var(--text-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ANA MENÜ */
+    #menu-screen {
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 8px;
+    }
+
+    .logo-box {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .logo-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffe28a 0%, #f0932b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    }
+
+    .mode-cards {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mode-card {
+      background: linear-gradient(145deg, #6b432a, #422515);
+      border: 2px solid #8c5a3c;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card:active {
+      transform: scale(0.97);
+      border-color: var(--accent-glow);
+    }
+
+    .mode-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .mode-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .badge {
+      background: rgba(242, 166, 59, 0.22);
+      border: 1px solid #f2a63b;
+      color: #ffd56b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .mode-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .mode-stats {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffdf9e;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1.5px solid #8a583a;
+      background: linear-gradient(180deg, #694128, #452716);
+      color: #ffe8c2;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .score-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(33, 18, 10, 0.65);
+      border: 1.5px solid #75492e;
+      padding: 6px 16px;
+      border-radius: 16px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val.gold {
+      color: #ffd56b;
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 0;
+    }
+
+    canvas {
+      display: block;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      touch-action: none;
+    }
+
+    /* OYUN SONU OVERLAY */
+    #gameover-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 10, 5, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 24px;
+      text-align: center;
+    }
+    #gameover-modal.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(160deg, #643d25, #3a2012);
+      border: 2px solid #9c6744;
+      border-radius: 24px;
+      padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #ffd56b;
+      margin-bottom: 10px;
+    }
+
+    .modal-score {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #fff;
+      margin: 10px 0 4px;
+    }
+
+    .modal-best {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #ffbe44, #e07c18);
+      color: #2c1506;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(224, 124, 24, 0.45);
+      margin-bottom: 10px;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid #8a583a;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffe8c2;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .controls-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding: 6px 0 8px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ANA MENÜ -->
+    <div id="menu-screen" class="screen active">
+      <div class="logo-box">
+        <div class="logo-title">BLOCK DUO</div>
+      </div>
+
+      <div class="mode-cards">
+        <div class="mode-card" id="btn-start-blast">
+          <div class="mode-header">
+            <span class="mode-name">Block Blast</span>
+            <span class="badge" id="blast-resume-badge" style="display:none;">DEVAM ET</span>
+          </div>
+          <div class="mode-desc">
+            8×8 tahtaya blokları yerleştir, satır ve sütunları patlat, seri kombolar ve mükemmel yerleşim bonusları topla.
+          </div>
+          <div class="mode-stats">
+            <span>👑 Rekor: <span id="menu-blast-best">0</span></span>
+            <span id="menu-blast-saved" style="display:none;">• Kayıtlı: <span id="menu-blast-cur">0</span></span>
+          </div>
+        </div>
+
+        <div class="mode-card" id="btn-start-crush">
+          <div class="mode-header">
+            <span class="mode-name">Block Crush</span>
+            <span class="badge" id="crush-resume-badge" style="display:none;">DEVAM ET</span>
+          </div>
+          <div class="mode-desc">
+            Yukarıdan süzülen blokları yönlendir; zemine değdiğinde parçalar bölünerek boşluklara aksın ve maden katmanlarını kır!
+          </div>
+          <div class="mode-stats">
+            <span>👑 Rekor: <span id="menu-crush-best">0</span></span>
+            <span id="menu-crush-saved" style="display:none;">• Seviye: <span id="menu-crush-lvl">1</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCK BLAST EKRANI -->
+    <div id="blast-screen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" id="blast-back" title="Ana Menü">←</button>
+        <div class="score-cluster">
+          <div class="stat-item">
+            <div class="stat-label">Skor</div>
+            <div class="stat-val" id="blast-score">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Rekor</div>
+            <div class="stat-val gold" id="blast-best">0</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" id="blast-sound" title="Ses">🔊</button>
+          <button class="icon-btn" id="blast-restart" title="Yeniden Başlat">↻</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="blast-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- BLOCK CRUSH EKRANI -->
+    <div id="crush-screen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" id="crush-back" title="Ana Menü">←</button>
+        <div class="score-cluster">
+          <div class="stat-item">
+            <div class="stat-label">Süre</div>
+            <div class="stat-val" id="crush-time">300</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Skor</div>
+            <div class="stat-val" id="crush-score">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Seviye</div>
+            <div class="stat-val gold" id="crush-level">1</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" id="crush-sound" title="Ses">🔊</button>
+          <button class="icon-btn" id="crush-restart" title="Yeniden Başlat">↻</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="crush-canvas"></canvas>
+      </div>
+      <div class="controls-hint">Dokun: Döndür • Sağa/Sola Kaydır: Yönlendir • Aşağı Çek: Hızlan</div>
+    </div>
+
+    <!-- OYUN SONU MODALI -->
+    <div id="gameover-modal">
+      <div class="modal-card">
+        <div class="modal-title" id="modal-title">Oyun Bitti!</div>
+        <div class="modal-score" id="modal-score">0</div>
+        <div class="modal-best" id="modal-best">Rekor: 0</div>
+        <button class="btn-primary" id="modal-retry">Tekrar Oyna</button>
+        <button class="btn-secondary" id="modal-menu">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    /* ==================== SES SENTEZLEYİCİ ==================== */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('blockduo_sound') !== '0';
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function playTone(freq, type, duration, vol = 0.14, slideTo = null, delay = 0) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          localStorage.setItem('blockduo_sound', enabled ? '1' : '0');
+          return enabled;
+        },
+        pick: () => playTone(340, 'triangle', 0.06, 0.12, 480),
+        place: () => playTone(190, 'sine', 0.09, 0.18, 110),
+        move: () => playTone(260, 'sine', 0.03, 0.05, 290),
+        rotate: () => playTone(420, 'triangle', 0.06, 0.1, 560),
+        split: () => playTone(280, 'sine', 0.08, 0.1, 160),
+        clear: (combo = 1) => {
+          const base = 360 + Math.min(combo, 6) * 55;
+          playTone(base, 'triangle', 0.16, 0.16, base * 1.35, 0);
+          playTone(base * 1.25, 'sine', 0.22, 0.14, base * 1.6, 0.06);
+        },
+        perfect: () => {
+          playTone(587.33, 'triangle', 0.14, 0.16, 587.33, 0);
+          playTone(783.99, 'triangle', 0.16, 0.16, 783.99, 0.07);
+          playTone(1046.5, 'sine', 0.28, 0.18, 1174.6, 0.14);
+        },
+        over: () => {
+          playTone(300, 'sawtooth', 0.22, 0.12, 220, 0);
+          playTone(220, 'sawtooth', 0.35, 0.12, 130, 0.18);
+        }
+      };
+    })();
+
+    /* ==================== ORTAK ÇİZİM & EFEKT YARDIMCILARI ==================== */
+    const PALETTE = {
+      red:    { top: '#ee7b5d', main: '#d85a3a', dark: '#9c361d', border: '#6e210e' },
+      green:  { top: '#94c767', main: '#72a846', dark: '#4c7828', border: '#315216' },
+      lgreen: { top: '#b8e094', main: '#96c46e', dark: '#6a9447', border: '#48692c' },
+      yellow: { top: '#f7d86c', main: '#e6be45', dark: '#b38e22', border: '#7a5e0e' },
+      orange: { top: '#ffa94d', main: '#f28d27', dark: '#bd630b', border: '#803f03' },
+      blue:   { top: '#64b5f6', main: '#3b8ed9', dark: '#1e63a3', border: '#103e6b' },
+      purple: { top: '#ba68c8', main: '#9847a6', dark: '#692675', border: '#44124d' }
+    };
+    const COLOR_KEYS = Object.keys(PALETTE);
+
+    function drawBevelBlock(ctx, x, y, size, colorKey, alpha = 1) {
+      const c = PALETTE[colorKey] || PALETTE.orange;
+      const pad = Math.max(1, size * 0.04);
+      const bx = x + pad;
+      const by = y + pad;
+      const bs = size - pad * 2;
+      const bev = Math.max(2.5, bs * 0.16);
+      const r = Math.max(2, bs * 0.12);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = c.main;
+      roundRect(ctx, bx, by, bs, bs, r);
+      ctx.fill();
+
+      // Üst ve sol parlak eğim
+      ctx.fillStyle = c.top;
+      ctx.beginPath();
+      ctx.moveTo(bx + r, by);
+      ctx.lineTo(bx + bs - r, by);
+      ctx.lineTo(bx + bs - bev, by + bev);
+      ctx.lineTo(bx + bev, by + bev);
+      ctx.lineTo(bx + bev, by + bs - bev);
+      ctx.lineTo(bx, by + bs - r);
+      ctx.lineTo(bx, by + r);
+      ctx.closePath();
+      ctx.fill();
+
+      // Alt ve sağ koyu eğim
+      ctx.fillStyle = c.dark;
+      ctx.beginPath();
+      ctx.moveTo(bx + bs, by + r);
+      ctx.lineTo(bx + bs, by + bs - r);
+      ctx.lineTo(bx + bs - r, by + bs);
+      ctx.lineTo(bx + r, by + bs);
+      ctx.lineTo(bx + bev, by + bs - bev);
+      ctx.lineTo(bx + bs - bev, by + bs - bev);
+      ctx.lineTo(bx + bs - bev, by + bev);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1;
+      roundRect(ctx, bx, by, bs, bs, r);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawStarShape(ctx, cx, cy, spikes, outerR, innerR, color) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.shadowColor = '#ffae00';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ==================== EKRAN YÖNETİMİ ==================== */
+    let activeMode = null;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('gameover-modal').classList.remove('active');
+      updateSoundButtons();
+      refreshMenuStats();
+    }
+
+    function updateSoundButtons() {
+      const icon = Sound.isEnabled() ? '🔊' : '🔇';
+      document.getElementById('blast-sound').textContent = icon;
+      document.getElementById('crush-sound').textContent = icon;
+    }
+
+    function refreshMenuStats() {
+      const blastBest = parseInt(localStorage.getItem('blockduo_blast_best') || '0', 10);
+      const crushBest = parseInt(localStorage.getItem('blockduo_crush_best') || '0', 10);
+      document.getElementById('menu-blast-best').textContent = blastBest;
+      document.getElementById('menu-crush-best').textContent = crushBest;
+
+      const blastSave = localStorage.getItem('blockduo_blast_state');
+      if (blastSave) {
+        try {
+          const parsed = JSON.parse(blastSave);
+          if (parsed && parsed.score > 0) {
+            document.getElementById('blast-resume-badge').style.display = 'inline-block';
+            document.getElementById('menu-blast-saved').style.display = 'inline';
+            document.getElementById('menu-blast-cur').textContent = parsed.score;
+          } else {
+            document.getElementById('blast-resume-badge').style.display = 'none';
+            document.getElementById('menu-blast-saved').style.display = 'none';
+          }
+        } catch (e) {}
+      } else {
+        document.getElementById('blast-resume-badge').style.display = 'none';
+        document.getElementById('menu-blast-saved').style.display = 'none';
+      }
+
+      const crushSave = localStorage.getItem('blockduo_crush_state');
+      if (crushSave) {
+        try {
+          const parsed = JSON.parse(crushSave);
+          if (parsed && (parsed.score > 0 || parsed.level > 1)) {
+            document.getElementById('crush-resume-badge').style.display = 'inline-block';
+            document.getElementById('menu-crush-saved').style.display = 'inline';
+            document.getElementById('menu-crush-lvl').textContent = parsed.level || 1;
+          } else {
+            document.getElementById('crush-resume-badge').style.display = 'none';
+            document.getElementById('menu-crush-saved').style.display = 'none';
+          }
+        } catch (e) {}
+      } else {
+        document.getElementById('crush-resume-badge').style.display = 'none';
+        document.getElementById('menu-crush-saved').style.display = 'none';
+      }
+    }
+
+    function openGameOver(mode, score, best) {
+      Sound.over();
+      document.getElementById('modal-title').textContent = mode === 'blast' ? 'Hamle Kalmadı!' : 'Süre / Tünel Doldu!';
+      document.getElementById('modal-score').textContent = score;
+      document.getElementById('modal-best').textContent = 'En Yüksek Rekor: ' + best;
+      document.getElementById('gameover-modal').classList.add('active');
+    }
+
+    /* ========================================================================
+       1. OYUN: BLOCK BLAST (8x8 IZGARA, AKILLI RNG, POST-PLACE YILDIZ, KOMBO)
+    ======================================================================== */
+    const BlastGame = (() => {
+      const GRID_SIZE = 8;
+      const SHAPES = [
+        { cells: [[0,0]], w: 1 },
+        { cells: [[0,0],[0,1]], w: 2 },
+        { cells: [[0,0],[1,0]], w: 2 },
+        { cells: [[0,0],[0,1],[0,2]], w: 3 },
+        { cells: [[0,0],[1,0],[2,0]], w: 3 },
+        { cells: [[0,0],[0,1],[0,2],[0,3]], w: 2 },
+        { cells: [[0,0],[1,0],[2,0],[3,0]], w: 2 },
+        { cells: [[0,0],[0,1],[0,2],[0,3],[0,4]], w: 1 },
+        { cells: [[0,0],[1,0],[2,0],[3,0],[4,0]], w: 1 },
+        { cells: [[0,0],[0,1],[1,0],[1,1]], w: 4 },
+        { cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]], w: 1 },
+        { cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]], w: 2 },
+        { cells: [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]], w: 2 },
+        { cells: [[0,0],[1,0],[1,1]], w: 3 },
+        { cells: [[0,1],[1,0],[1,1]], w: 3 },
+        { cells: [[0,0],[0,1],[1,0]], w: 3 },
+        { cells: [[0,0],[0,1],[1,1]], w: 3 },
+        { cells: [[0,0],[1,0],[2,0],[2,1]], w: 2 },
+        { cells: [[0,1],[1,1],[2,1],[2,0]], w: 2 },
+        { cells: [[0,0],[0,1],[1,0],[2,0]], w: 2 },
+        { cells: [[0,0],[0,1],[1,1],[2,1]], w: 2 },
+        { cells: [[0,0],[0,1],[0,2],[1,0]], w: 2 },
+        { cells: [[0,0],[0,1],[0,2],[1,2]], w: 2 },
+        { cells: [[0,0],[1,0],[1,1],[1,2]], w: 2 },
+        { cells: [[0,2],[1,0],[1,1],[1,2]], w: 2 },
+        { cells: [[0,0],[0,1],[0,2],[1,0],[2,0]], w: 1 },
+        { cells: [[0,0],[0,1],[0,2],[1,2],[2,2]], w: 1 },
+        { cells: [[0,0],[1,0],[2,0],[2,1],[2,2]], w: 1 },
+        { cells: [[0,2],[1,2],[2,0],[2,1],[2,2]], w: 1 },
+        { cells: [[0,1],[1,0],[1,1],[1,2]], w: 2 },
+        { cells: [[0,0],[0,1],[0,2],[1,1]], w: 2 },
+        { cells: [[0,0],[1,0],[1,1],[2,0]], w: 2 },
+        { cells: [[0,1],[1,0],[1,1],[2,1]], w: 2 },
+        { cells: [[0,1],[0,2],[1,0],[1,1]], w: 2 },
+        { cells: [[0,0],[0,1],[1,1],[1,2]], w: 2 },
+        { cells: [[0,0],[1,0],[1,1],[2,1]], w: 2 },
+        { cells: [[0,1],[1,0],[1,1],[2,0]], w: 2 },
+        { cells: [[0,0],[1,1]], w: 1 },
+        { cells: [[0,1],[1,0]], w: 1 },
+        { cells: [[0,0],[1,1],[2,2]], w: 1 },
+        { cells: [[0,2],[1,1],[2,0]], w: 1 },
+        { cells: [[0,0],[0,2],[1,0],[1,1],[1,2]], w: 1 },
+        { cells: [[0,0],[0,1],[0,2],[1,0],[1,2]], w: 1 }
+      ];
+
+      const canvas = document.getElementById('blast-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+      let tray = [null, null, null];
+      let score = 0;
+      let best = parseInt(localStorage.getItem('blockduo_blast_best') || '0', 10);
+      let streak = 0;
+      let dragging = null;
+      let hoverPos = null;
+      let clearPreview = { rows: [], cols: [] };
+      let particles = [];
+      let floatingTexts = [];
+      let starEffects = [];
+      let animId = null;
+      let lastTs = 0;
+
+      let boardX = 0, boardY = 0, cellSize = 40, trayY = 0;
+
+      function resize() {
+        const wrap = canvas.parentElement;
+        const w = Math.min(wrap.clientWidth, 460);
+        const h = wrap.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const maxBoardW = w - 24;
+        const maxBoardH = h * 0.66;
+        cellSize = Math.floor(Math.min(maxBoardW, maxBoardH) / GRID_SIZE);
+        const boardPx = cellSize * GRID_SIZE;
+        boardX = Math.floor((w - boardPx) / 2);
+        boardY = Math.floor(Math.max(12, (h * 0.68 - boardPx) / 2));
+        trayY = boardY + boardPx + Math.max(18, (h - (boardY + boardPx)) * 0.45);
+      }
+
+      function saveState() {
+        localStorage.setItem('blockduo_blast_state', JSON.stringify({
+          grid, tray, score, streak
+        }));
+      }
+
+      function clearSave() {
+        localStorage.removeItem('blockduo_blast_state');
+      }
+
+      function canFitAnywhere(cells) {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (canPlace(cells, r, c)) return true;
+          }
+        }
+        return false;
+      }
+
+      function canPlace(cells, startR, startC) {
+        for (const [dr, dc] of cells) {
+          const nr = startR + dr;
+          const nc = startC + dc;
+          if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) return false;
+          if (grid[nr][nc] !== null) return false;
+        }
+        return true;
+      }
+
+      function pickWeightedShape(mustFit = false) {
+        let pool = SHAPES;
+        if (mustFit) {
+          const fitting = SHAPES.filter(s => canFitAnywhere(s.cells));
+          if (fitting.length > 0) pool = fitting;
+        }
+        const totalW = pool.reduce((acc, s) => acc + s.w, 0);
+        let rnd = Math.random() * totalW;
+        for (const s of pool) {
+          rnd -= s.w;
+          if (rnd <= 0) {
+            const color = COLOR_KEYS[Math.floor(Math.random() * COLOR_KEYS.length)];
+            return { cells: s.cells.map(c => [...c]), color };
+          }
+        }
+        const fallback = pool[0];
+        return { cells: fallback.cells.map(c => [...c]), color: COLOR_KEYS[0] };
+      }
+
+      function refillTray() {
+        tray[0] = pickWeightedShape(true);
+        tray[1] = pickWeightedShape(true);
+        tray[2] = pickWeightedShape(false);
+        if (!tray.some(p => p && canFitAnywhere(p.cells))) {
+          tray[2] = pickWeightedShape(true);
+        }
+      }
+
+      function findBestPlacementScore(cells) {
+        let bestMoveScore = -Infinity;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!canPlace(cells, r, c)) continue;
+            const moveScore = evaluatePlacement(cells, r, c);
+            if (moveScore > bestMoveScore) bestMoveScore = moveScore;
+          }
+        }
+        return bestMoveScore;
+      }
+
+      function evaluatePlacement(cells, startR, startC) {
+        const temp = grid.map(row => [...row]);
+        for (const [dr, dc] of cells) temp[startR + dr][startC + dc] = 'x';
+
+        let lines = 0;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (temp[r].every(v => v !== null)) lines++;
+        }
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let full = true;
+          for (let r = 0; r < GRID_SIZE; r++) if (temp[r][c] === null) full = false;
+          if (full) lines++;
+        }
+
+        let neighbors = 0;
+        for (const [dr, dc] of cells) {
+          const rr = startR + dr, cc = startC + dc;
+          const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+          for (const [ar, ac] of dirs) {
+            const nr = rr + ar, nc = cc + ac;
+            if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE || grid[nr][nc] !== null) {
+              neighbors++;
+            }
+          }
+        }
+        return lines * 100 + neighbors * 4;
+      }
+
+      function computeClearPreview(cells, startR, startC) {
+        const temp = grid.map(row => [...row]);
+        for (const [dr, dc] of cells) temp[startR + dr][startC + dc] = 'x';
+        const rows = [], cols = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (temp[r].every(v => v !== null)) rows.push(r);
+        }
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let full = true;
+          for (let r = 0; r < GRID_SIZE; r++) if (temp[r][c] === null) full = false;
+          if (full) cols.push(c);
+        }
+        return { rows, cols };
+      }
+
+      function checkGameOver() {
+        const remaining = tray.filter(Boolean);
+        if (remaining.length === 0) return false;
+        for (const piece of remaining) {
+          if (canFitAnywhere(piece.cells)) return false;
+        }
+        return true;
+      }
+
+      function spawnBurst(r, c, colorKey) {
+        const cx = boardX + c * cellSize + cellSize / 2;
+        const cy = boardY + r * cellSize + cellSize / 2;
+        const col = (PALETTE[colorKey] || PALETTE.orange).top;
+        for (let i = 0; i < 7; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 140;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            size: 4 + Math.random() * 4,
+            color: col,
+            life: 0.45 + Math.random() * 0.2,
+            maxLife: 0.65
+          });
+        }
+      }
+
+      function addFloatingText(text, x, y, color = '#ffd56b', size = 20) {
+        floatingTexts.push({ text, x, y, color, size, life: 1.05, maxLife: 1.05 });
+      }
+
+      function placePiece(pieceIdx, startR, startC) {
+        const piece = tray[pieceIdx];
+        if (!piece || !canPlace(piece.cells, startR, startC)) return false;
+
+        const optimalScore = findBestPlacementScore(piece.cells);
+        const currentScore = evaluatePlacement(piece.cells, startR, startC);
+        const isOptimal = optimalScore > 0 && currentScore >= optimalScore;
+
+        for (const [dr, dc] of piece.cells) {
+          grid[startR + dr][startC + dc] = piece.color;
+        }
+        tray[pieceIdx] = null;
+
+        let gained = piece.cells.length * 2;
+        const centerX = boardX + (startC + 1) * cellSize;
+        const centerY = boardY + (startR + 1) * cellSize;
+
+        if (isOptimal) {
+          gained += 25;
+          Sound.perfect();
+          for (const [dr, dc] of piece.cells) {
+            starEffects.push({
+              r: startR + dr,
+              c: startC + dc,
+              life: 0.85,
+              maxLife: 0.85
+            });
+          }
+          addFloatingText('★ MÜKEMMEL HAMLE! +25', canvas.clientWidth / 2, centerY - 18, '#ffe066', 18);
+        } else {
+          Sound.place();
+        }
+
+        const fullRows = [], fullCols = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (grid[r].every(v => v !== null)) fullRows.push(r);
+        }
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let full = true;
+          for (let r = 0; r < GRID_SIZE; r++) if (grid[r][c] === null) full = false;
+          if (full) fullCols.push(c);
+        }
+
+        const totalLines = fullRows.length + fullCols.length;
+        if (totalLines > 0) {
+          streak++;
+          const clearedCells = new Set();
+          fullRows.forEach(r => {
+            for (let c = 0; c < GRID_SIZE; c++) clearedCells.add(`${r},${c}`);
+          });
+          fullCols.forEach(c => {
+            for (let r = 0; r < GRID_SIZE; r++) clearedCells.add(`${r},${c}`);
+          });
+
+          clearedCells.forEach(key => {
+            const [r, c] = key.split(',').map(Number);
+            spawnBurst(r, c, grid[r][c]);
+            grid[r][c] = null;
+          });
+
+          const lineBase = totalLines * 20 + (totalLines > 1 ? (totalLines - 1) * 25 : 0);
+          const streakBonus = streak > 1 ? streak * 15 : 0;
+          gained += lineBase + streakBonus;
+
+          Sound.clear(streak + totalLines - 1);
+
+          if (totalLines >= 2) {
+            const label = totalLines === 2 ? 'ÇİFTE PATLAMA!' : totalLines === 3 ? 'ÜÇLÜ PATLAMA!' : 'MEGA PATLAMA!';
+            addFloatingText(`${label} +${lineBase}`, canvas.clientWidth / 2, boardY + cellSize * 3.5, '#7bed9f', 22);
+          }
+          if (streak > 1) {
+            addFloatingText(`SERİ x${streak} (+${streakBonus})`, canvas.clientWidth / 2, boardY + cellSize * 4.5, '#ff9f43', 19);
+          }
+
+          if (grid.every(row => row.every(v => v === null))) {
+            gained += 300;
+            addFloatingText('TAM TEMİZLİK! +300', canvas.clientWidth / 2, boardY + cellSize * 2.5, '#ffd56b', 24);
+          }
+        } else {
+          streak = 0;
+        }
+
+        score += gained;
+        if (score > best) {
+          best = score;
+          localStorage.setItem('blockduo_blast_best', String(best));
+        }
+        updateHUD();
+
+        if (tray.every(p => p === null)) {
+          refillTray();
+        }
+        saveState();
+
+        if (checkGameOver()) {
+          clearSave();
+          setTimeout(() => openGameOver('blast', score, best), 350);
+        }
+        return true;
+      }
+
+      function updateHUD() {
+        document.getElementById('blast-score').textContent = score;
+        document.getElementById('blast-best').textContent = best;
+      }
+
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+        return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+      }
+
+      function getPieceBounds(cells) {
+        let maxR = 0, maxC = 0;
+        for (const [r, c] of cells) {
+          if (r > maxR) maxR = r;
+          if (c > maxC) maxC = c;
+        }
+        return { rows: maxR + 1, cols: maxC + 1 };
+      }
+
+      function onDown(e) {
+        if (activeMode !== 'blast') return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const slotW = canvas.clientWidth / 3;
+
+        if (pos.y > boardY + cellSize * GRID_SIZE + 4) {
+          const slotIdx = Math.floor(pos.x / slotW);
+          if (slotIdx >= 0 && slotIdx < 3 && tray[slotIdx]) {
+            Sound.pick();
+            dragging = {
+              idx: slotIdx,
+              x: pos.x,
+              y: pos.y - cellSize * 1.6
+            };
+            updateDragHover();
+          }
+        }
+      }
+
+      function updateDragHover() {
+        if (!dragging) {
+          hoverPos = null;
+          clearPreview = { rows: [], cols: [] };
+          return;
+        }
+        const piece = tray[dragging.idx];
+        const bounds = getPieceBounds(piece.cells);
+        const topLeftX = dragging.x - (bounds.cols * cellSize) / 2;
+        const topLeftY = dragging.y - (bounds.rows * cellSize) / 2;
+        const c = Math.round((topLeftX - boardX) / cellSize);
+        const r = Math.round((topLeftY - boardY) / cellSize);
+
+        if (canPlace(piece.cells, r, c)) {
+          hoverPos = { r, c };
+          clearPreview = computeClearPreview(piece.cells, r, c);
+        } else {
+          hoverPos = null;
+          clearPreview = { rows: [], cols: [] };
+        }
+      }
+
+      function onMove(e) {
+        if (!dragging || activeMode !== 'blast') return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        dragging.x = pos.x;
+        dragging.y = pos.y - cellSize * 1.6;
+        updateDragHover();
+      }
+
+      function onUp(e) {
+        if (!dragging || activeMode !== 'blast') return;
+        e.preventDefault();
+        if (hoverPos) {
+          placePiece(dragging.idx, hoverPos.r, hoverPos.c);
+        }
+        dragging = null;
+        hoverPos = null;
+        clearPreview = { rows: [], cols: [] };
+      }
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp, { passive: false });
+
+      function render(ts) {
+        if (activeMode !== 'blast') return;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const boardPx = cellSize * GRID_SIZE;
+        ctx.fillStyle = '#3b2112';
+        roundRect(ctx, boardX - 8, boardY - 8, boardPx + 16, boardPx + 16, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#7c4d30';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const x = boardX + c * cellSize;
+            const y = boardY + r * cellSize;
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#2b170c' : '#311b0e';
+            roundRect(ctx, x + 2, y + 2, cellSize - 4, cellSize - 4, 5);
+            ctx.fill();
+
+            if (grid[r][c]) {
+              drawBevelBlock(ctx, x, y, cellSize, grid[r][c], 1);
+            }
+          }
+        }
+
+        // Yerleştirme Önizlemesi & Güçlü Patlama Vurgusu
+        if (dragging && hoverPos) {
+          const piece = tray[dragging.idx];
+          for (const [dr, dc] of piece.cells) {
+            const x = boardX + (hoverPos.c + dc) * cellSize;
+            const y = boardY + (hoverPos.r + dr) * cellSize;
+            drawBevelBlock(ctx, x, y, cellSize, piece.color, 0.45);
+          }
+
+          if (clearPreview.rows.length > 0 || clearPreview.cols.length > 0) {
+            const pulse = 0.55 + Math.sin(ts * 0.014) * 0.35;
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 224, 102, ${pulse})`;
+            ctx.fillStyle = `rgba(255, 213, 79, ${pulse * 0.28})`;
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = '#ffd54f';
+            ctx.shadowBlur = 14;
+
+            clearPreview.rows.forEach(r => {
+              const ry = boardY + r * cellSize + 1;
+              roundRect(ctx, boardX + 1, ry, boardPx - 2, cellSize - 2, 6);
+              ctx.fill();
+              ctx.stroke();
+            });
+            clearPreview.cols.forEach(c => {
+              const cx = boardX + c * cellSize + 1;
+              roundRect(ctx, cx, boardY + 1, cellSize - 2, boardPx - 2, 6);
+              ctx.fill();
+              ctx.stroke();
+            });
+            ctx.restore();
+          }
+        }
+
+        // Yerleştirme sonrası Mükemmel Hamle yıldız efekti
+        for (let i = starEffects.length - 1; i >= 0; i--) {
+          const st = starEffects[i];
+          st.life -= dt;
+          if (st.life <= 0) {
+            starEffects.splice(i, 1);
+            continue;
+          }
+          const prog = 1 - st.life / st.maxLife;
+          const alpha = Math.sin(Math.PI * Math.min(1, prog * 1.1));
+          const scale = 0.6 + Math.sin(Math.PI * prog) * 0.55;
+          const cx = boardX + st.c * cellSize + cellSize / 2;
+          const cy = boardY + st.r * cellSize + cellSize / 2;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+          drawStarShape(ctx, cx, cy, 5, cellSize * 0.36 * scale, cellSize * 0.16 * scale, '#fff3b0');
+          ctx.restore();
+        }
+
+        // Alt Tepsi Parçaları
+        const slotW = w / 3;
+        const miniSize = Math.floor(cellSize * 0.56);
+        for (let i = 0; i < 3; i++) {
+          const piece = tray[i];
+          if (!piece || (dragging && dragging.idx === i)) continue;
+          const bounds = getPieceBounds(piece.cells);
+          const pw = bounds.cols * miniSize;
+          const ph = bounds.rows * miniSize;
+          const ox = slotW * i + (slotW - pw) / 2;
+          const oy = trayY - ph / 2;
+          const playable = canFitAnywhere(piece.cells);
+
+          for (const [dr, dc] of piece.cells) {
+            drawBevelBlock(ctx, ox + dc * miniSize, oy + dr * miniSize, miniSize, piece.color, playable ? 1 : 0.35);
+          }
+        }
+
+        // Sürüklenen Parça
+        if (dragging) {
+          const piece = tray[dragging.idx];
+          const bounds = getPieceBounds(piece.cells);
+          const ox = dragging.x - (bounds.cols * cellSize) / 2;
+          const oy = dragging.y - (bounds.rows * cellSize) / 2;
+          for (const [dr, dc] of piece.cells) {
+            drawBevelBlock(ctx, ox + dc * cellSize, oy + dr * cellSize, cellSize, piece.color, 0.95);
+          }
+        }
+
+        // Parçacıklar
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 260 * dt;
+          ctx.save();
+          ctx.globalAlpha = p.life / p.maxLife;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+
+        // Uçan Bonus Yazıları
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.y -= 36 * dt;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.6);
+          ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1f0e05';
+          ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        animId = requestAnimationFrame(render);
+      }
+
+      function start(fresh = false) {
+        activeMode = 'blast';
+        showScreen('blast-screen');
+        resize();
+
+        const saved = !fresh && localStorage.getItem('blockduo_blast_state');
+        if (saved) {
+          try {
+            const data = JSON.parse(saved);
+            grid = data.grid;
+            tray = data.tray;
+            score = data.score || 0;
+            streak = data.streak || 0;
+          } catch (e) {
+            fresh = true;
+          }
+        } else {
+          fresh = true;
+        }
+
+        if (fresh) {
+          grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+          score = 0;
+          streak = 0;
+          refillTray();
+          saveState();
+        }
+
+        particles = [];
+        floatingTexts = [];
+        starEffects = [];
+        updateHUD();
+        cancelAnimationFrame(animId);
+        lastTs = performance.now();
+        animId = requestAnimationFrame(render);
+      }
+
+      function stop() {
+        cancelAnimationFrame(animId);
+      }
+
+      return { start, stop, resize };
+    })();
+
+    /* ========================================================================
+       2. OYUN: BLOCK CRUSH (YUKARIDAN AKAN, ANINDA BÖLÜNEN, 60FPS AKIŞKAN)
+    ======================================================================== */
+    const CrushGame = (() => {
+      const COLS = 12;
+      const ROWS = 22;
+      const TETROMINOES = [
+        { cells: [[0,0],[0,1],[1,0],[1,1]], color: 'yellow' },
+        { cells: [[0,0],[0,1],[0,2],[0,3]], color: 'orange' },
+        { cells: [[0,0],[1,0],[2,0],[2,1]], color: 'orange' },
+        { cells: [[0,1],[1,1],[2,1],[2,0]], color: 'red' },
+        { cells: [[0,1],[1,0],[1,1],[1,2]], color: 'green' },
+        { cells: [[0,1],[0,2],[1,0],[1,1]], color: 'lgreen' },
+        { cells: [[0,0],[0,1],[1,1],[1,2]], color: 'blue' }
+      ];
+
+      const canvas = document.getElementById('crush-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+      let queue = [];
+      let active = null;
+      let visualX = 0;
+      let fallingSplits = [];
+      let particles = [];
+      let floatingTexts = [];
+      let score = 0;
+      let best = parseInt(localStorage.getItem('blockduo_crush_best') || '0', 10);
+      let level = 1;
+      let timeLeft = 300;
+      let timerAccum = 0;
+      let streak = 0;
+      let softDrop = false;
+      let animId = null;
+      let lastTs = 0;
+
+      let boardX = 0, boardY = 0, cellSize = 24, queueH = 54;
+
+      function resize() {
+        const wrap = canvas.parentElement;
+        const w = Math.min(wrap.clientWidth, 440);
+        const h = wrap.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        queueH = 52;
+        const availH = h - queueH - 18;
+        const availW = w - 20;
+        cellSize = Math.floor(Math.min(availW / COLS, availH / ROWS));
+        const boardW = cellSize * COLS;
+        const boardH = cellSize * ROWS;
+        boardX = Math.floor((w - boardW) / 2);
+        boardY = Math.floor(queueH + 8 + (availH - boardH) / 2);
+      }
+
+      function saveState() {
+        localStorage.setItem('blockduo_crush_state', JSON.stringify({
+          grid, queue, active, score, level, timeLeft, streak
+        }));
+      }
+
+      function clearSave() {
+        localStorage.removeItem('blockduo_crush_state');
+      }
+
+      function randomPiece() {
+        const t = TETROMINOES[Math.floor(Math.random() * TETROMINOES.length)];
+        return {
+          cells: t.cells.map(c => [...c]),
+          color: t.color
+        };
+      }
+
+      function buildLevelTunnel(lvl) {
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        const startRow = 8;
+        const shaftCenter = Math.floor(COLS / 2) + ((lvl % 3) - 1);
+
+        for (let r = startRow; r < ROWS; r++) {
+          const depth = r - startRow;
+          const tunnelHalf = depth < 3 ? Math.max(2, 5 - depth) : 1 + ((r + lvl) % 2);
+          const wave = Math.round(Math.sin((r + lvl) * 0.75) * 1.4);
+          const center = Math.max(2, Math.min(COLS - 3, shaftCenter + wave));
+
+          for (let c = 0; c < COLS; c++) {
+            if (Math.abs(c - center) > tunnelHalf) {
+              grid[r][c] = (r === startRow + 3) ? 'yellow' : 'orange';
+            }
+          }
+        }
+      }
+
+      function isValidPos(cells, rowFloat, col) {
+        const baseR = Math.floor(rowFloat);
+        const topR = Math.ceil(rowFloat);
+        for (const [dr, dc] of cells) {
+          const nc = col + dc;
+          if (nc < 0 || nc >= COLS) return false;
+          const r1 = baseR + dr;
+          const r2 = topR + dr;
+          if (r1 >= ROWS || r2 >= ROWS) return false;
+          if (r1 >= 0 && grid[r1][nc] !== null) return false;
+          if (r2 >= 0 && grid[r2][nc] !== null) return false;
+        }
+        return true;
+      }
+
+      function spawnNextPiece() {
+        while (queue.length < 5) queue.push(randomPiece());
+        const next = queue.shift();
+        queue.push(randomPiece());
+
+        let maxC = 0;
+        for (const [, c] of next.cells) if (c > maxC) maxC = c;
+        const startCol = Math.floor((COLS - (maxC + 1)) / 2);
+
+        active = {
+          cells: next.cells,
+          color: next.color,
+          row: 0,
+          col: startCol
+        };
+        visualX = startCol;
+        softDrop = false;
+
+        if (!isValidPos(active.cells, 0, startCol)) {
+          clearSave();
+          openGameOver('crush', score, best);
+        }
+      }
+
+      function getGhostRow() {
+        if (!active) return 0;
+        let testR = Math.floor(active.row);
+        while (isValidPos(active.cells, testR + 1, active.col)) {
+          testR++;
+        }
+        return testR;
+      }
+
+      function lockAndSplitActive() {
+        if (!active) return;
+        const baseR = Math.floor(active.row);
+        const placed = active.cells.map(([dr, dc]) => ({
+          r: baseR + dr,
+          c: active.col + dc,
+          color: active.color
+        }));
+
+        // En alttaki karelerden başlayarak boşluk analizi yap
+        placed.sort((a, b) => b.r - a.r);
+
+        const tempGrid = grid.map(row => [...row]);
+        let splitCount = 0;
+
+        for (const cell of placed) {
+          if (cell.r < 0) continue;
+          let targetR = cell.r;
+          while (targetR + 1 < ROWS && tempGrid[targetR + 1][cell.c] === null) {
+            targetR++;
+          }
+          tempGrid[targetR][cell.c] = cell.color;
+
+          if (targetR > cell.r) {
+            splitCount++;
+            fallingSplits.push({
+              c: cell.c,
+              y: cell.r,
+              targetR: targetR,
+              vy: 14,
+              color: cell.color
+            });
+          } else {
+            grid[cell.r][cell.c] = cell.color;
+          }
+        }
+
+        if (splitCount > 0) {
+          Sound.split();
+          if (splitCount >= 3) {
+            const bonus = splitCount * 6;
+            score += bonus;
+            addFloatingText(`BÖLÜNME DOLGUSU +${bonus}`, canvas.clientWidth / 2, boardY + cellSize * 6, '#7bed9f', 18);
+          }
+        } else {
+          Sound.place();
+        }
+
+        active = null;
+        if (fallingSplits.length === 0) {
+          resolveLinesAndContinue();
+        }
+      }
+
+      function resolveLinesAndContinue() {
+        let clearedRows = 0;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (grid[r].every(v => v !== null)) {
+            clearedRows++;
+            for (let c = 0; c < COLS; c++) {
+              spawnBurst(r, c, grid[r][c]);
+            }
+            grid.splice(r, 1);
+            grid.unshift(Array(COLS).fill(null));
+            r++;
+          }
+        }
+
+        if (clearedRows > 0) {
+          streak++;
+          const basePts = clearedRows * 35 + (clearedRows > 1 ? (clearedRows - 1) * 40 : 0);
+          const streakPts = streak > 1 ? streak * 20 : 0;
+          score += basePts + streakPts;
+          Sound.clear(streak + clearedRows - 1);
+
+          if (clearedRows >= 2) {
+            addFloatingText(`${clearedRows}x KATMAN KIRILDI! +${basePts}`, canvas.clientWidth / 2, boardY + cellSize * 8, '#ffd56b', 20);
+          }
+          if (streak > 1) {
+            addFloatingText(`KAZI SERİSİ x${streak} (+${streakPts})`, canvas.clientWidth / 2, boardY + cellSize * 9.5, '#ff9f43', 18);
+          }
+        } else {
+          streak = 0;
+        }
+
+        // Alt 6 satır tamamen temizlendiyse sonraki seviyeye geç
+        const bottomClear = grid.slice(ROWS - 6).every(row => row.every(v => v === null));
+        if (bottomClear) {
+          level++;
+          timeLeft = Math.min(300, timeLeft + 45);
+          score += 150;
+          Sound.perfect();
+          addFloatingText(`SEVİYE ${level}! +150`, canvas.clientWidth / 2, boardY + cellSize * 7, '#ffe066', 24);
+          buildLevelTunnel(level);
+        }
+
+        if (score > best) {
+          best = score;
+          localStorage.setItem('blockduo_crush_best', String(best));
+        }
+        updateHUD();
+        spawnNextPiece();
+        saveState();
+      }
+
+      function spawnBurst(r, c, colorKey) {
+        const cx = boardX + c * cellSize + cellSize / 2;
+        const cy = boardY + r * cellSize + cellSize / 2;
+        const col = (PALETTE[colorKey] || PALETTE.orange).top;
+        for (let i = 0; i < 6; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 50 + Math.random() * 120;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            size: 3.5 + Math.random() * 3.5,
+            color: col,
+            life: 0.4 + Math.random() * 0.2,
+            maxLife: 0.6
+          });
+        }
+      }
+
+      function addFloatingText(text, x, y, color = '#ffd56b', size = 19) {
+        floatingTexts.push({ text, x, y, color, size, life: 1.0, maxLife: 1.0 });
+      }
+
+      function moveHorizontal(dir) {
+        if (!active) return;
+        const nextCol = active.col + dir;
+        if (isValidPos(active.cells, active.row, nextCol)) {
+          active.col = nextCol;
+          Sound.move();
+        }
+      }
+
+      function rotateActive() {
+        if (!active) return;
+        let maxR = 0;
+        for (const [r] of active.cells) if (r > maxR) maxR = r;
+        const rotated = active.cells.map(([r, c]) => [c, maxR - r]);
+
+        const kicks = [0, -1, 1, -2, 2];
+        for (const k of kicks) {
+          if (isValidPos(rotated, active.row, active.col + k)) {
+            active.cells = rotated;
+            active.col += k;
+            Sound.rotate();
+            return;
+          }
+        }
+      }
+
+      /* KONTROLLER: SAĞA/SOLA YÖNLENDİRME + PARMAĞI KALDIRMADAN AŞAĞI HIZLANMA KİLİDİ */
+      let touchStart = null;
+      let lastStepX = 0;
+      let verticalLocked = false;
+      let movedOrRotated = false;
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (activeMode !== 'crush') return;
+        e.preventDefault();
+        const t = e.touches[0];
+        touchStart = { x: t.clientX, y: t.clientY, time: performance.now() };
+        lastStepX = t.clientX;
+        verticalLocked = false;
+        movedOrRotated = false;
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (activeMode !== 'crush' || !touchStart || !active) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const totalDy = t.clientY - touchStart.y;
+        const stepDx = t.clientX - lastStepX;
+
+        // Parmağı kaldırmadan aşağı doğru belirgin çekişte yatay ekseni kilitle ve hızlan
+        if (!verticalLocked && totalDy > 28 && Math.abs(totalDy) > Math.abs(t.clientX - touchStart.x) * 0.85) {
+          verticalLocked = true;
+          softDrop = true;
+          movedOrRotated = true;
+        }
+
+        if (!verticalLocked) {
+          const stepThreshold = Math.max(18, cellSize * 0.85);
+          if (Math.abs(stepDx) >= stepThreshold) {
+            const steps = Math.trunc(stepDx / stepThreshold);
+            const dir = Math.sign(steps);
+            for (let i = 0; i < Math.abs(steps); i++) moveHorizontal(dir);
+            lastStepX += steps * stepThreshold;
+            movedOrRotated = true;
+          }
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (activeMode !== 'crush' || !touchStart) return;
+        e.preventDefault();
+        const elapsed = performance.now() - touchStart.time;
+        if (!movedOrRotated && elapsed < 240) {
+          rotateActive();
+        }
+        softDrop = false;
+        verticalLocked = false;
+        touchStart = null;
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (activeMode !== 'crush' || !active) return;
+        if (e.key === 'ArrowLeft') moveHorizontal(-1);
+        else if (e.key === 'ArrowRight') moveHorizontal(1);
+        else if (e.key === 'ArrowUp') rotateActive();
+        else if (e.key === 'ArrowDown') softDrop = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowDown') softDrop = false;
+      });
+
+      function updateHUD() {
+        document.getElementById('crush-time').textContent = Math.max(0, Math.ceil(timeLeft));
+        document.getElementById('crush-score').textContent = score;
+        document.getElementById('crush-level').textContent = level;
+      }
+
+      function render(ts) {
+        if (activeMode !== 'crush') return;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+
+        // Süre sayacı
+        if (active || fallingSplits.length > 0) {
+          timeLeft -= dt;
+          timerAccum += dt;
+          if (timerAccum >= 0.5) {
+            timerAccum = 0;
+            updateHUD();
+          }
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHUD();
+            clearSave();
+            openGameOver('crush', score, best);
+            return;
+          }
+        }
+
+        // Aktif parçanın pürüzsüz düşüşü
+        if (active) {
+          const baseSpeed = 2.4 + (level - 1) * 0.45;
+          const speed = softDrop ? Math.max(18, baseSpeed * 5.2) : baseSpeed;
+          const nextRow = active.row + speed * dt;
+
+          if (isValidPos(active.cells, nextRow, active.col)) {
+            active.row = nextRow;
+          } else {
+            active.row = Math.floor(active.row);
+            while (isValidPos(active.cells, active.row + 1, active.col)) {
+              active.row += 1;
+            }
+            lockAndSplitActive();
+          }
+
+          // Yatay kaymada pürüzsüz interpolasyon
+          if (active) {
+            visualX += (active.col - visualX) * Math.min(1, dt * 28);
+          }
+        }
+
+        // Bölünen parçaların ivmeli yerçekimi düşüşü
+        if (fallingSplits.length > 0) {
+          for (let i = fallingSplits.length - 1; i >= 0; i--) {
+            const f = fallingSplits[i];
+            f.vy += 58 * dt;
+            f.y += f.vy * dt;
+            if (f.y >= f.targetR) {
+              grid[f.targetR][f.c] = f.color;
+              fallingSplits.splice(i, 1);
+            }
+          }
+          if (fallingSplits.length === 0) {
+            resolveLinesAndContinue();
+          }
+        }
+
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const boardW = cellSize * COLS;
+        const boardH = cellSize * ROWS;
+
+        // Üst 5'li Parça Sırası Tepsisi
+        const qBoxW = boardW;
+        ctx.fillStyle = '#4e2e1b';
+        roundRect(ctx, boardX, 4, qBoxW, queueH - 4, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#8b5a3c';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const slotW = qBoxW / 5;
+        const qMini = Math.max(7, Math.floor(cellSize * 0.42));
+        for (let i = 0; i < Math.min(5, queue.length); i++) {
+          const qp = queue[i];
+          const sx = boardX + i * slotW + 4;
+          const sy = 9;
+          const sw = slotW - 8;
+          const sh = queueH - 14;
+          ctx.fillStyle = i === 0 ? 'rgba(255, 213, 107, 0.16)' : 'rgba(28, 14, 7, 0.55)';
+          roundRect(ctx, sx, sy, sw, sh, 8);
+          ctx.fill();
+
+          let maxR = 0, maxC = 0;
+          for (const [r, c] of qp.cells) {
+            if (r > maxR) maxR = r;
+            if (c > maxC) maxC = c;
+          }
+          const ox = sx + (sw - (maxC + 1) * qMini) / 2;
+          const oy = sy + (sh - (maxR + 1) * qMini) / 2;
+          for (const [r, c] of qp.cells) {
+            drawBevelBlock(ctx, ox + c * qMini, oy + r * qMini, qMini, qp.color, 1);
+          }
+        }
+
+        // Ana Ahşap Kuyu Arka Planı
+        ctx.fillStyle = '#361e10';
+        roundRect(ctx, boardX - 5, boardY - 5, boardW + 10, boardH + 10, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#8b5a3c';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        for (let c = 0; c < COLS; c++) {
+          ctx.fillStyle = c % 2 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.06)';
+          ctx.fillRect(boardX + c * cellSize, boardY, cellSize, boardH);
+        }
+
+        // Sabit Taşlar
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c]) {
+              drawBevelBlock(ctx, boardX + c * cellSize, boardY + r * cellSize, cellSize, grid[r][c], 1);
+            }
+          }
+        }
+
+        // Bölünerek Düşen Kareler
+        for (const f of fallingSplits) {
+          drawBevelBlock(ctx, boardX + f.c * cellSize, boardY + f.y * cellSize, cellSize, f.color, 1);
+        }
+
+        // Aktif Parça ve Orijinal Formlu Hayalet Önizleme
+        if (active) {
+          const ghostR = getGhostRow();
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 240, 200, 0.55)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.6;
+          for (const [dr, dc] of active.cells) {
+            const gx = boardX + (active.col + dc) * cellSize + 2;
+            const gy = boardY + (ghostR + dr) * cellSize + 2;
+            roundRect(ctx, gx, gy, cellSize - 4, cellSize - 4, 4);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          for (const [dr, dc] of active.cells) {
+            const px = boardX + (visualX + dc) * cellSize;
+            const py = boardY + (active.row + dr) * cellSize;
+            drawBevelBlock(ctx, px, py, cellSize, active.color, 1);
+          }
+        }
+
+        // Parçacıklar
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 240 * dt;
+          ctx.save();
+          ctx.globalAlpha = p.life / p.maxLife;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+
+        // Uçan Bonus Yazıları
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.y -= 34 * dt;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.6);
+          ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1f0e05';
+          ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        animId = requestAnimationFrame(render);
+      }
+
+      function start(fresh = false) {
+        activeMode = 'crush';
+        showScreen('crush-screen');
+        resize();
+
+        const saved = !fresh && localStorage.getItem('blockduo_crush_state');
+        if (saved) {
+          try {
+            const data = JSON.parse(saved);
+            grid = data.grid;
+            queue = data.queue || [];
+            active = data.active;
+            score = data.score || 0;
+            level = data.level || 1;
+            timeLeft = data.timeLeft || 300;
+            streak = data.streak || 0;
+            if (active) visualX = active.col;
+            else spawnNextPiece();
+          } catch (e) {
+            fresh = true;
+          }
+        } else {
+          fresh = true;
+        }
+
+        if (fresh) {
+          score = 0;
+          level = 1;
+          timeLeft = 300;
+          streak = 0;
+          queue = [];
+          buildLevelTunnel(1);
+          spawnNextPiece();
+          saveState();
+        }
+
+        fallingSplits = [];
+        particles = [];
+        floatingTexts = [];
+        softDrop = false;
+        updateHUD();
+        cancelAnimationFrame(animId);
+        lastTs = performance.now();
+        animId = requestAnimationFrame(render);
+      }
+
+      function stop() {
+        cancelAnimationFrame(animId);
+      }
+
+      return { start, stop, resize };
+    })();
+
+    /* ==================== BUTON BAĞLANTILARI ==================== */
+    document.getElementById('btn-start-blast').addEventListener('click', () => BlastGame.start(false));
+    document.getElementById('btn-start-crush').addEventListener('click', () => CrushGame.start(false));
+
+    document.getElementById('blast-back').addEventListener('click', () => {
+      BlastGame.stop();
+      activeMode = null;
+      showScreen('menu-screen');
+    });
+    document.getElementById('crush-back').addEventListener('click', () => {
+      CrushGame.stop();
+      activeMode = null;
+      showScreen('menu-screen');
+    });
+
+    document.getElementById('blast-restart').addEventListener('click', () => BlastGame.start(true));
+    document.getElementById('crush-restart').addEventListener('click', () => CrushGame.start(true));
+
+    document.getElementById('blast-sound').addEventListener('click', () => {
+      Sound.toggle();
+      updateSoundButtons();
+    });
+    document.getElementById('crush-sound').addEventListener('click', () => {
+      Sound.toggle();
+      updateSoundButtons();
+    });
+
+    document.getElementById('modal-retry').addEventListener('click', () => {
+      document.getElementById('gameover-modal').classList.remove('active');
+      if (activeMode === 'blast') BlastGame.start(true);
+      else if (activeMode === 'crush') CrushGame.start(true);
+    });
+    document.getElementById('modal-menu').addEventListener('click', () => {
+      BlastGame.stop();
+      CrushGame.stop();
+      activeMode = null;
+      showScreen('menu-screen');
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeMode === 'blast') BlastGame.resize();
+      else if (activeMode === 'crush') CrushGame.resize();
+    });
+
+    refreshMenuStats();
+  </script>
+</body>
+</html>
