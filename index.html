@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3e2723" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Block Duo" />
+  <meta name="description" content="Block Blast ve Block Crush tek oyunda! Çevrimdışı oynanabilen ve kaldığın yerden devam eden modern blok bulmaca oyunu." />
+  <title>Block Duo: Blast & Crush</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-wood-dark: #2c1a12;
+      --bg-wood-mid: #4e342e;
+      --bg-wood-light: #8d6e63;
+      --tray-bg: #3b2318;
+      --accent-gold: #ffca28;
+      --accent-orange: #ff7043;
+      --accent-green: #66bb6a;
+      --text-cream: #fff8e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 20%, #6d4c41 0%, #3e2723 65%, #23140e 100%);
+      color: var(--text-cream);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.04) 0px,
+        rgba(0, 0, 0, 0.04) 2px,
+        transparent 2px,
+        transparent 14px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 14px) 14px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* --- ANA MENÜ --- */
+    #menu-screen {
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 8px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .logo-badge {
+      background: linear-gradient(145deg, #d7a86e, #a6743e);
+      border: 4px solid #5d3a1a;
+      border-radius: 28px;
+      padding: 20px 26px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45), inset 0 3px 6px rgba(255,255,255,0.4);
+      width: 100%;
+    }
+
+    .logo-title {
+      font-size: clamp(2.1rem, 8vw, 2.8rem);
+      font-weight: 700;
+      color: #fff8e7;
+      text-shadow: 0 4px 0 #4e2c12, 0 6px 12px rgba(0,0,0,0.4);
+      letter-spacing: 1px;
+    }
+
+    .logo-sub {
+      font-size: 0.92rem;
+      color: #3e2009;
+      font-weight: 600;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .mode-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .mode-card {
+      position: relative;
+      background: linear-gradient(180deg, #5d4037 0%, #3e2723 100%);
+      border: 3px solid #8d6e63;
+      border-radius: 24px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.35), inset 0 2px 3px rgba(255,255,255,0.18);
+      text-align: left;
+      color: var(--text-cream);
+    }
+
+    .mode-card:active {
+      transform: scale(0.96);
+    }
+
+    .mode-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.28), 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .icon-blast {
+      background: linear-gradient(135deg, #66bb6a, #2e7d32);
+    }
+
+    .icon-crush {
+      background: linear-gradient(135deg, #ffa726, #e65100);
+    }
+
+    .mode-info {
+      flex: 1;
+    }
+
+    .mode-info h2 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .resume-badge {
+      font-size: 0.7rem;
+      background: #ffca28;
+      color: #2c1404;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .mode-info p {
+      font-size: 0.84rem;
+      color: #d7ccc8;
+      line-height: 1.3;
+    }
+
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0,0,0,0.35);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.79rem;
+      color: var(--accent-gold);
+      margin-top: 7px;
+      font-weight: 600;
+    }
+
+    .menu-footer {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.2);
+      color: var(--text-cream);
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    #install-btn {
+      background: linear-gradient(135deg, #ffca28, #ff8f00);
+      color: #2c1404;
+      border: none;
+      box-shadow: 0 4px 14px rgba(255, 160, 0, 0.4);
+      display: none;
+    }
+
+    /* --- OYUN EKRANI ÜST BAR --- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 10px 2px;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #6d4c41, #4e342e);
+      border: 2px solid #8d6e63;
+      color: var(--text-cream);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #2c1a12;
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #2c1a12;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: rgba(25, 13, 8, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 5px 12px;
+      text-align: center;
+      min-width: 74px;
+    }
+
+    .stat-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #bcaaa4;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .stat-value.gold {
+      color: var(--accent-gold);
+    }
+
+    /* --- OYUN ALANI KONTEYNERİ --- */
+    #canvas-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+    }
+
+    /* --- MODAL / OVERLAY --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 9, 5, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #5d4037 0%, #3e2723 100%);
+      border: 4px solid #a1887f;
+      border-radius: 28px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
+    }
+
+    .modal-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      text-shadow: 0 3px 0 #2c1a12;
+    }
+
+    .modal-desc {
+      font-size: 0.94rem;
+      color: #e0d4cf;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .modal-score-box {
+      background: rgba(0,0,0,0.35);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #66bb6a, #388e3c);
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1b5e20;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1b5e20;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #8d6e63, #5d4037);
+      border: none;
+      border-radius: 16px;
+      padding: 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #3e2723;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #3e2723;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2c1a12;
+      border: 2px solid var(--accent-gold);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ANA MENÜ EKRANI -->
+    <section id="menu-screen" class="screen active">
+      <div class="logo-badge">
+        <div class="logo-title">BLOCK DUO</div>
+        <div class="logo-sub">BLAST &amp; CRUSH • ÇEVRİMDIŞI &amp; OTO-KAYIT</div>
+      </div>
+
+      <div class="mode-cards">
+        <!-- MOD 1: BLOCK BLAST -->
+        <button class="mode-card" onclick="startGame('blast')">
+          <div class="mode-icon icon-blast">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <rect x="3" y="3" width="13" height="13" rx="3" fill="#fff" fill-opacity="0.95"/>
+              <rect x="20" y="3" width="13" height="13" rx="3" fill="#ffca28"/>
+              <rect x="3" y="20" width="13" height="13" rx="3" fill="#ff7043"/>
+              <rect x="20" y="20" width="13" height="13" rx="3" fill="#fff" fill-opacity="0.95"/>
+            </svg>
+          </div>
+          <div class="mode-info">
+            <h2>Block Blast <span id="blast-resume-tag" class="resume-badge">DEVAM ET</span></h2>
+            <p>8×8 ahşap tahtaya 3'lü blokları yerleştir, satır ve sütunları komboyla patlat!</p>
+            <div class="best-pill">👑 Rekor: <span id="menu-best-blast">0</span></div>
+          </div>
+        </button>
+
+        <!-- MOD 2: BLOCK CRUSH -->
+        <button class="mode-card" onclick="startGame('crush')">
+          <div class="mode-icon icon-crush">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <path d="M6 6H30V14H22V30H14V14H6V6Z" fill="#fff" fill-opacity="0.95"/>
+              <rect x="4" y="24" width="7" height="7" rx="2" fill="#ffca28"/>
+              <rect x="25" y="24" width="7" height="7" rx="2" fill="#ffca28"/>
+            </svg>
+          </div>
+          <div class="mode-info">
+            <h2>Block Crush <span id="crush-resume-tag" class="resume-badge">DEVAM ET</span></h2>
+            <p>Yukarıdan süzülen blokları yönlendir; zemine değdiğinde boşta kalan kısımlar bölünüp çukurları doldurur!</p>
+            <div class="best-pill">🏆 Seviye: <span id="menu-best-crush">1</span></div>
+          </div>
+        </button>
+      </div>
+
+      <div class="menu-footer">
+        <button id="sound-toggle-menu" class="pill-btn" onclick="toggleSound()">
+          <span id="sound-icon-menu">🔊</span> <span id="sound-text-menu">Ses Açık</span>
+        </button>
+        <button class="pill-btn" onclick="showHowToPlay()">
+          <span>❓</span> Nasıl Oynanır
+        </button>
+        <button id="install-btn" class="pill-btn" onclick="installPWA()">
+          <span>📲</span> Uygulamayı Yükle
+        </button>
+      </div>
+    </section>
+
+    <!-- OYUN EKRANI -->
+    <section id="game-screen" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" onclick="confirmExit()" aria-label="Ana Menü">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+
+        <div class="stats-row" id="stats-blast">
+          <div class="stat-box">
+            <div class="stat-label">SKOR</div>
+            <div class="stat-value" id="blast-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">REKOR</div>
+            <div class="stat-value gold" id="blast-best">0</div>
+          </div>
+        </div>
+
+        <div class="stats-row" id="stats-crush" style="display:none;">
+          <div class="stat-box">
+            <div class="stat-label">SÜRE</div>
+            <div class="stat-value" id="crush-time">180</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">SKOR</div>
+            <div class="stat-value" id="crush-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">SEVİYE</div>
+            <div class="stat-value gold" id="crush-level">1</div>
+          </div>
+        </div>
+
+        <button class="icon-btn" onclick="toggleSound()" aria-label="Ses">
+          <span id="sound-icon-game" style="font-size:1.2rem;">🔊</span>
+        </button>
+        <button class="icon-btn" onclick="restartCurrentGame()" aria-label="Yeniden Başlat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="canvas-wrapper">
+        <canvas id="game-canvas"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <!-- OYUN SONU / SEVİYE MODALI -->
+  <div id="game-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title">Oyun Bitti!</div>
+      <div class="modal-desc" id="modal-desc">Yerleştirilecek boş alan kalmadı.</div>
+      <div class="modal-score-box">
+        <div>
+          <div class="stat-label" id="modal-stat1-label">SKORUN</div>
+          <div class="stat-value" id="modal-stat1-val">0</div>
+        </div>
+        <div>
+          <div class="stat-label" id="modal-stat2-label">EN İYİ</div>
+          <div class="stat-value gold" id="modal-stat2-val">0</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="modal-primary-btn" onclick="handleModalPrimary()">Tekrar Oyna</button>
+        <button class="btn-secondary" onclick="returnToMenu()">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NASIL OYNANIR MODALI -->
+  <div id="help-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">Nasıl Oynanır?</div>
+      <div class="modal-desc" style="text-align:left; font-size:0.88rem;">
+        <p style="margin-bottom:10px;"><strong style="color:#81c784;">🟩 Block Blast:</strong> Alttaki 3 parçayı 8×8 ahşap tahtaya sürükle. Yatay veya dikey çizgi dolduğunda parlayan satır/sütunlar patlar! En uygun hamleyi yaptığında yıldız bonusu kazanırsın.</p>
+        <p><strong style="color:#ffb74d;">🟧 Block Crush:</strong> Yukarıdan süzülen blokları sağa/sola kaydırarak konumlandır, dokunarak döndür, parmağını kaldırmadan aşağı çekerek hızlandır. Parça zemine oturduğunda altı boş kalan parçalar anında bölünüp en dipteki çukurları doldurur!</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeHelpModal()">Anladım, Başla!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. PWA DİNAMİK MANIFEST & SERVICE WORKER (TEK DOSYADA ÇEVRİMDIŞI DESTEK)
+       ========================================================================== */
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="110" fill="#3e2723"/>
+        <rect x="56" y="56" width="180" height="180" rx="32" fill="#66bb6a"/>
+        <rect x="276" y="56" width="180" height="180" rx="32" fill="#ffca28"/>
+        <rect x="56" y="276" width="180" height="180" rx="32" fill="#ff7043"/>
+        <rect x="276" y="276" width="180" height="180" rx="32" fill="#42a5f5"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: "Block Duo: Blast & Crush",
+        short_name: "Block Duo",
+        description: "Block Blast ve Block Crush tek oyunda! Çevrimdışı blok bulmaca.",
+        start_url: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#2c1a12",
+        theme_color: "#3e2723",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'block-duo-v5';
+          const ASSETS = ['./', './index.html'];
+          self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(caches.keys().then(keys => Promise.all(
+              keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+            )).then(() => self.clients.claim()));
+          });
+          self.addEventListener('fetch', e => {
+            e.respondWith(
+              caches.match(e.request).then(cached => {
+                return cached || fetch(e.request).then(resp => {
+                  if (resp && resp.status === 200 && e.request.method === 'GET') {
+                    const copy = resp.clone();
+                    caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
+                  }
+                  return resp;
+                }).catch(() => cached);
+              })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('install-btn').style.display = 'inline-flex';
+    });
+
+    function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('install-btn').style.display = 'none';
+        });
+      } else {
+        showToast("Tarayıcı menüsünden 'Ana Ekrana Ekle'yi seçin 📲");
+      }
+    }
+
+    /* ==========================================================================
+       2. WEB AUDIO API - PROSEDÜREL MODERN AHŞAP & PATLAMA SES MOTORU
+       ========================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = localStorage.getItem('blockduo_sound') !== 'false';
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, vol = 0.2, slideFreq = null, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      pickup() {
+        this.playTone(340, 'sine', 0.08, 0.14, 510);
+      }
+
+      place() {
+        this.playTone(190, 'triangle', 0.11, 0.28, 95);
+        this.playTone(420, 'sine', 0.06, 0.1, 210);
+      }
+
+      cascade() {
+        this.playTone(260, 'sine', 0.11, 0.18, 140);
+      }
+
+      invalid() {
+        this.playTone(150, 'sawtooth', 0.14, 0.12, 110);
+      }
+
+      clear(combo = 1) {
+        const base = 440 * Math.pow(1.08, Math.min(combo, 8));
+        this.playTone(base, 'sine', 0.22, 0.22, base * 1.5, 0);
+        this.playTone(base * 1.25, 'triangle', 0.25, 0.2, base * 1.8, 0.06);
+        if (combo > 1) {
+          this.playTone(base * 1.5, 'sine', 0.3, 0.22, base * 2.2, 0.12);
+        }
+      }
+
+      levelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.25, 0.22, null, i * 0.09);
+        });
+      }
+
+      perfectMove() {
+        this.playTone(587.33, 'sine', 0.14, 0.2, 880, 0);
+        this.playTone(880, 'triangle', 0.22, 0.22, 1174.66, 0.07);
+      }
+
+      gameOver() {
+        const notes = [392, 349.23, 311.13, 261.63];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'sawtooth', 0.28, 0.14, n * 0.92, i * 0.14);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    function updateSoundUI() {
+      const icon = sfx.enabled ? '🔊' : '🔇';
+      document.getElementById('sound-icon-menu').textContent = icon;
+      document.getElementById('sound-text-menu').textContent = sfx.enabled ? 'Ses Açık' : 'Ses Kapalı';
+      document.getElementById('sound-icon-game').textContent = icon;
+    }
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      localStorage.setItem('blockduo_sound', sfx.enabled);
+      updateSoundUI();
+      if (sfx.enabled) sfx.pickup();
+    }
+
+    function triggerHaptic(ms = 12) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    /* ==========================================================================
+       3. ORTAK ŞEKİL HAVUZU VE RENK PALETLERİ
+       ========================================================================== */
+    const BLOCK_COLORS = {
+      red:    { main: '#d85a3a', light: '#f08365', dark: '#943219', border: '#6e210e' },
+      green:  { main: '#72a846', light: '#99cf6b', dark: '#487325', border: '#315216' },
+      mint:   { main: '#95c989', light: '#bce8b2', dark: '#639657', border: '#466e3d' },
+      yellow: { main: '#e6be45', light: '#ffe07d', dark: '#ab871f', border: '#7a5e0e' },
+      orange: { main: '#f28d27', light: '#ffb766', dark: '#b35c09', border: '#803f03' },
+      blue:   { main: '#4aa3df', light: '#7ec8fa', dark: '#246fa3', border: '#164b70' }
+    };
+
+    const BLAST_SHAPES_POOL = [
+      { shape: [[1]], weight: 3 },
+      { shape: [[1,1]], weight: 4 },
+      { shape: [[1],[1]], weight: 4 },
+      { shape: [[1,1,1]], weight: 5 },
+      { shape: [[1],[1],[1]], weight: 5 },
+      { shape: [[1,1],[1,1]], weight: 6 },
+      { shape: [[1,0],[1,1]], weight: 4 },
+      { shape: [[0,1],[1,1]], weight: 4 },
+      { shape: [[1,1],[1,0]], weight: 4 },
+      { shape: [[1,1],[0,1]], weight: 4 },
+
+      { shape: [[1,1,1,1]], weight: 4 },
+      { shape: [[1],[1],[1],[1]], weight: 4 },
+      { shape: [[1,1,1],[1,1,1]], weight: 3 },
+      { shape: [[1,1],[1,1],[1,1]], weight: 3 },
+      { shape: [[1,1,1],[0,1,0]], weight: 4 },
+      { shape: [[0,1,0],[1,1,1]], weight: 4 },
+      { shape: [[1,0],[1,1],[1,0]], weight: 4 },
+      { shape: [[0,1],[1,1],[0,1]], weight: 4 },
+      { shape: [[1,1,0],[0,1,1]], weight: 4 },
+      { shape: [[0,1,1],[1,1,0]], weight: 4 },
+      { shape: [[1,0],[1,1],[0,1]], weight: 4 },
+      { shape: [[0,1],[1,1],[1,0]], weight: 4 },
+
+      { shape: [[1,1,1],[1,0,0]], weight: 4 },
+      { shape: [[1,1,1],[0,0,1]], weight: 4 },
+      { shape: [[1,0,0],[1,1,1]], weight: 4 },
+      { shape: [[0,0,1],[1,1,1]], weight: 4 },
+      { shape: [[1,1],[1,0],[1,0]], weight: 4 },
+      { shape: [[1,1],[0,1],[0,1]], weight: 4 },
+      { shape: [[1,0],[1,0],[1,1]], weight: 4 },
+      { shape: [[0,1],[0,1],[1,1]], weight: 4 },
+
+      { shape: [[1,0],[0,1]], weight: 2 },
+      { shape: [[0,1],[1,0]], weight: 2 },
+      { shape: [[1,0,0],[0,1,0],[0,0,1]], weight: 2 },
+      { shape: [[0,0,1],[0,1,0],[1,0,0]], weight: 2 },
+      { shape: [[1,0,1],[1,1,1]], weight: 2 },
+      { shape: [[1,1,1],[1,0,1]], weight: 2 },
+
+      { shape: [[1,1,1,1,1]], weight: 2 },
+      { shape: [[1],[1],[1],[1],[1]], weight: 2 },
+      { shape: [[1,1,1],[1,1,1],[1,1,1]], weight: 2 },
+      { shape: [[1,0,0],[1,0,0],[1,1,1]], weight: 3 },
+      { shape: [[0,0,1],[0,0,1],[1,1,1]], weight: 3 },
+      { shape: [[1,1,1],[1,0,0],[1,0,0]], weight: 3 },
+      { shape: [[1,1,1],[0,0,1],[0,0,1]], weight: 3 }
+    ];
+
+    const CRUSH_SHAPES = [
+      [[1,1,1,1]],                 // I
+      [[1,1],[1,1]],               // O
+      [[1,1,1],[0,1,0]],           // T
+      [[1,1,1],[1,0,0]],           // L
+      [[1,1,1],[0,0,1]],           // J
+      [[1,1,0],[0,1,1]],           // Z
+      [[0,1,1],[1,1,0]],           // S
+      [[1,1,1]],                   // 3'lü çubuk
+      [[1,1]],                     // 2'li blok
+      [[1,0],[1,1]]                // Mini L
+    ];
+
+    /* ==========================================================================
+       4. GLOBAL OYUN DURUMU VE CANVAS YÖNETİMİ
+       ========================================================================== */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let currentMode = null; // 'blast' | 'crush'
+    let animFrameId = null;
+    let lastTime = 0;
+
+    let particles = [];
+    let floatingTexts = [];
+    let screenShake = 0;
+
+    function spawnParticles(x, y, colorObj, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = 90 + Math.random() * 190;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          size: 5 + Math.random() * 6,
+          color: Math.random() > 0.4 ? colorObj.main : colorObj.light,
+          life: 1.0,
+          decay: 1.6 + Math.random() * 0.8
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#ffca28') {
+      floatingTexts.push({
+        x, y,
+        text,
+        color,
+        life: 1.0,
+        vy: -55
+      });
+    }
+
+    function drawStarSymbol(ctx, cx, cy, outerR, innerR, points = 5) {
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (Math.PI * i) / points - Math.PI / 2;
+        const px = cx + Math.cos(angle) * r;
+        const py = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function drawBeveledBlock(ctx, x, y, size, colorKey, alpha = 1, isGhost = false) {
+      const c = BLOCK_COLORS[colorKey] || BLOCK_COLORS.orange;
+      const pad = Math.max(1, size * 0.04);
+      const bx = x + pad;
+      const by = y + pad;
+      const bs = size - pad * 2;
+      const bevel = Math.max(3, bs * 0.16);
+      const r = Math.max(3, bs * 0.14);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (isGhost) {
+        ctx.strokeStyle = '#fff8e7';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        roundRect(ctx, bx + 1, by + 1, bs - 2, bs - 2, r);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 248, 231, 0.22)';
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.fillStyle = c.main;
+      roundRect(ctx, bx, by, bs, bs, r);
+      ctx.fill();
+
+      ctx.fillStyle = c.light;
+      ctx.beginPath();
+      ctx.moveTo(bx + r, by);
+      ctx.lineTo(bx + bs - r, by);
+      ctx.lineTo(bx + bs - bevel, by + bevel);
+      ctx.lineTo(bx + bevel, by + bevel);
+      ctx.lineTo(bx + bevel, by + bs - bevel);
+      ctx.lineTo(bx, by + bs - r);
+      ctx.lineTo(bx, by + r);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = c.dark;
+      ctx.beginPath();
+      ctx.moveTo(bx + bs, by + r);
+      ctx.lineTo(bx + bs, by + bs - r);
+      ctx.quadraticCurveTo(bx + bs, by + bs, bx + bs - r, by + bs);
+      ctx.lineTo(bx + r, by + bs);
+      ctx.lineTo(bx + bevel, by + bs - bevel);
+      ctx.lineTo(bx + bs - bevel, by + bs - bevel);
+      ctx.lineTo(bx + bs - bevel, by + bevel);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = c.main;
+      ctx.fillRect(bx + bevel, by + bevel, bs - bevel * 2, bs - bevel * 2);
+
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.2;
+      roundRect(ctx, bx, by, bs, bs, r);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /* ==========================================================================
+       5. OTO-KAYIT (LOCALSTORAGE KALDIĞIN YERDEN DEVAM ETME YÖNETİMİ)
+       ========================================================================== */
+    const SAVE_KEY_BLAST = 'blockduo_save_blast_v1';
+    const SAVE_KEY_CRUSH = 'blockduo_save_crush_v2';
+
+    function saveBlastProgress() {
+      try {
+        const data = {
+          grid: blastState.grid,
+          tray: blastState.tray.map(p => p ? { shape: p.shape, color: p.color } : null),
+          score: blastState.score,
+          combo: blastState.combo
+        };
+        localStorage.setItem(SAVE_KEY_BLAST, JSON.stringify(data));
+        updateResumeBadges();
+      } catch (e) {}
+    }
+
+    function clearBlastProgress() {
+      localStorage.removeItem(SAVE_KEY_BLAST);
+      updateResumeBadges();
+    }
+
+    function loadBlastProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY_BLAST);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.grid) || data.grid.length !== 8) return false;
+        blastState.grid = data.grid;
+        blastState.tray = (data.tray || [null, null, null]).map(p => p ? { shape: p.shape, color: p.color, scale: 1 } : null);
+        blastState.score = data.score || 0;
+        blastState.combo = data.combo || 0;
+        blastState.dragging = null;
+        blastState.hoverCell = null;
+        blastState.optimalPlacedStars = [];
+        if (blastState.tray.every(p => p === null)) {
+          refillBlastTray();
+        }
+        updateBlastHUD();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveCrushProgress() {
+      try {
+        const data = {
+          grid: crushState.grid,
+          queue: crushState.queue,
+          activePiece: crushState.activePiece ? {
+            shape: crushState.activePiece.shape,
+            color: crushState.activePiece.color,
+            row: crushState.activePiece.row,
+            col: crushState.activePiece.col
+          } : null,
+          score: crushState.score,
+          level: crushState.level,
+          timeLeft: crushState.timeLeft,
+          targetRow: crushState.targetRow
+        };
+        localStorage.setItem(SAVE_KEY_CRUSH, JSON.stringify(data));
+        updateResumeBadges();
+      } catch (e) {}
+    }
+
+    function clearCrushProgress() {
+      localStorage.removeItem(SAVE_KEY_CRUSH);
+      updateResumeBadges();
+    }
+
+    function loadCrushProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY_CRUSH);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.grid) || data.grid.length !== CRUSH_ROWS) return false;
+        if (data.timeLeft <= 1) return false;
+
+        crushState.grid = data.grid;
+        crushState.queue = data.queue || Array.from({ length: 5 }, () => createRandomCrushItem());
+        crushState.fallingCells = [];
+        crushState.score = data.score || 0;
+        crushState.level = data.level || crushState.level;
+        crushState.timeLeft = data.timeLeft;
+        crushState.targetRow = data.targetRow || 10;
+        crushState.timerAccum = 0;
+        crushState.fallAccum = 0;
+        crushState.softDrop = false;
+        crushState.touchState = null;
+
+        if (data.activePiece) {
+          crushState.activePiece = {
+            shape: data.activePiece.shape,
+            color: data.activePiece.color || 'orange',
+            row: data.activePiece.row,
+            col: data.activePiece.col,
+            visualRow: data.activePiece.row,
+            visualCol: data.activePiece.col
+          };
+        } else {
+          spawnNextCrushPiece();
+        }
+        updateCrushHUD();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateResumeBadges() {
+      const hasBlast = !!localStorage.getItem(SAVE_KEY_BLAST);
+      const hasCrush = !!localStorage.getItem(SAVE_KEY_CRUSH);
+      document.getElementById('blast-resume-tag').style.display = hasBlast ? 'inline-block' : 'none';
+      document.getElementById('crush-resume-tag').style.display = hasCrush ? 'inline-block' : 'none';
+    }
+
+    /* ==========================================================================
+       6. MOD 1: BLOCK BLAST MOTORU (8x8 IZGARA & YERLEŞTİRME SONRASI YILDIZ GERİ BİLDİRİMİ)
+       ========================================================================== */
+    const blastState = {
+      grid: [],
+      tray: [null, null, null],
+      score: 0,
+      best: parseInt(localStorage.getItem('blockduo_best_blast') || '0', 10),
+      combo: 0,
+      streak: 0,
+      dragging: null,
+      hoverCell: null,
+      bestMoveCache: null,
+      optimalPlacedStars: [], // { r, c, life } -> Koyduktan sonra parlayıp kaybolan yıldız sembolleri
+      pulseTime: 0,
+      layout: {}
+    };
+
+    function initBlast(forceFresh = false) {
+      if (!forceFresh && loadBlastProgress()) {
+        checkBlastGameOver();
+        return;
+      }
+      blastState.grid = Array.from({ length: 8 }, () => Array(8).fill(null));
+      blastState.score = 0;
+      blastState.combo = 0;
+      blastState.streak = 0;
+      blastState.dragging = null;
+      blastState.hoverCell = null;
+      blastState.bestMoveCache = null;
+      blastState.optimalPlacedStars = [];
+      refillBlastTray();
+      updateBlastHUD();
+      saveBlastProgress();
+    }
+
+    function pickWeightedBlastShape(excludeShapes = []) {
+      let filledCount = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (blastState.grid[r][c] !== null) filledCount++;
+        }
+      }
+      const fillRatio = filledCount / 64;
+
+      const candidates = BLAST_SHAPES_POOL.map(item => {
+        let w = item.weight;
+        const cellCount = item.shape.flat().reduce((a, b) => a + b, 0);
+
+        if (fillRatio > 0.55) {
+          if (cellCount >= 5) w *= 0.25;
+          else if (cellCount <= 3) w *= 2.2;
+        }
+
+        const shapeKey = JSON.stringify(item.shape);
+        if (excludeShapes.includes(shapeKey)) {
+          w *= 0.05;
+        }
+
+        return { shape: item.shape, weight: Math.max(0.1, w), shapeKey };
+      });
+
+      const totalWeight = candidates.reduce((sum, c) => sum + c.weight, 0);
+      let rand = Math.random() * totalWeight;
+      for (const c of candidates) {
+        rand -= c.weight;
+        if (rand <= 0) return c.shape;
+      }
+      return candidates[0].shape;
+    }
+
+    function canShapeFitOnGrid(grid, shape) {
+      for (let r = 0; r <= 8 - shape.length; r++) {
+        for (let c = 0; c <= 8 - shape[0].length; c++) {
+          let fits = true;
+          for (let pr = 0; pr < shape.length; pr++) {
+            for (let pc = 0; pc < shape[pr].length; pc++) {
+              if (shape[pr][pc] && grid[r + pr][c + pc] !== null) {
+                fits = false;
+                break;
+              }
+            }
+            if (!fits) break;
+          }
+          if (fits) return true;
+        }
+      }
+      return false;
+    }
+
+    function refillBlastTray() {
+      const colorKeys = ['red', 'green', 'mint', 'yellow', 'orange', 'blue'];
+      const chosenKeys = [];
+      const chosenColors = [];
+
+      for (let i = 0; i < 3; i++) {
+        let shape = pickWeightedBlastShape(chosenKeys);
+
+        if (i === 0 && !canShapeFitOnGrid(blastState.grid, shape)) {
+          const fittingShapes = BLAST_SHAPES_POOL.filter(it => canShapeFitOnGrid(blastState.grid, it.shape));
+          if (fittingShapes.length > 0) {
+            shape = fittingShapes[Math.floor(Math.random() * fittingShapes.length)].shape;
+          }
+        }
+
+        const availColors = colorKeys.filter(c => !chosenColors.includes(c));
+        const color = availColors.length > 0
+          ? availColors[Math.floor(Math.random() * availColors.length)]
+          : colorKeys[Math.floor(Math.random() * colorKeys.length)];
+
+        chosenKeys.push(JSON.stringify(shape));
+        chosenColors.push(color);
+        blastState.tray[i] = { shape, color, scale: 0.1 };
+      }
+      saveBlastProgress();
+      checkBlastGameOver();
+    }
+
+    function canPlaceBlast(shape, startR, startC) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (shape[r][c]) {
+            const nr = startR + r;
+            const nc = startC + c;
+            if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) return false;
+            if (blastState.grid[nr][nc] !== null) return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    /* Parça yerleştirildikten sonra o hamlenin en uygun hamle olup olmadığını değerlendirir */
+    function findOptimalBlastPlacement(shape) {
+      let bestScore = -Infinity;
+      let bestCells = [];
+
+      for (let r = 0; r <= 8 - shape.length; r++) {
+        for (let c = 0; c <= 8 - shape[0].length; c++) {
+          if (!canPlaceBlast(shape, r, c)) continue;
+
+          const temp = blastState.grid.map(row => [...row]);
+          let adjacency = 0;
+          let isolatedHoles = 0;
+
+          for (let pr = 0; pr < shape.length; pr++) {
+            for (let pc = 0; pc < shape[pr].length; pc++) {
+              if (shape[pr][pc]) {
+                const gr = r + pr;
+                const gc = c + pc;
+                temp[gr][gc] = 'tmp';
+                const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+                for (const [dr, dc] of dirs) {
+                  const nr = gr + dr;
+                  const nc = gc + dc;
+                  if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) adjacency += 1.5;
+                  else if (blastState.grid[nr][nc] !== null) adjacency += 2;
+                }
+              }
+            }
+          }
+
+          let clearedLines = 0;
+          let nearFullLines = 0;
+          for (let rr = 0; rr < 8; rr++) {
+            const count = temp[rr].filter(v => v !== null).length;
+            if (count === 8) clearedLines++;
+            else if (count === 7) nearFullLines++;
+          }
+          for (let cc = 0; cc < 8; cc++) {
+            let count = 0;
+            for (let rr = 0; rr < 8; rr++) if (temp[rr][cc] !== null) count++;
+            if (count === 8) clearedLines++;
+            else if (count === 7) nearFullLines++;
+          }
+
+          for (let rr = 0; rr < 8; rr++) {
+            for (let cc = 0; cc < 8; cc++) {
+              if (temp[rr][cc] === null) {
+                const blocked = [[-1,0],[1,0],[0,-1],[0,1]].every(([dr, dc]) => {
+                  const nr = rr + dr, nc = cc + dc;
+                  return nr < 0 || nr >= 8 || nc < 0 || nc >= 8 || temp[nr][nc] !== null;
+                });
+                if (blocked) isolatedHoles++;
+              }
+            }
+          }
+
+          const evalScore = clearedLines * 120 + nearFullLines * 18 + adjacency * 3 - isolatedHoles * 25;
+          if (evalScore > bestScore + 0.01) {
+            bestScore = evalScore;
+            bestCells = [{ r, c }];
+          } else if (Math.abs(evalScore - bestScore) <= 0.01) {
+            bestCells.push({ r, c });
+          }
+        }
+      }
+
+      return bestCells;
+    }
+
+    function isOptimalPlacement(pieceIndex, shape, hr, hc) {
+      if (!blastState.bestMoveCache || blastState.bestMoveCache.index !== pieceIndex) {
+        blastState.bestMoveCache = {
+          index: pieceIndex,
+          cells: findOptimalBlastPlacement(shape)
+        };
+      }
+      return blastState.bestMoveCache.cells.some(pos => pos.r === hr && pos.c === hc);
+    }
+
+    function checkBlastGameOver() {
+      const remaining = blastState.tray.filter(p => p !== null);
+      if (remaining.length === 0) return;
+
+      for (const piece of remaining) {
+        if (canShapeFitOnGrid(blastState.grid, piece.shape)) {
+          return;
+        }
+      }
+
+      clearBlastProgress();
+      sfx.gameOver();
+      openGameModal(
+        "Oyun Bitti!",
+        "Tahtada kalan parçalar için uygun boş yer kalmadı.",
+        "SKORUN", blastState.score,
+        "REKORUN", blastState.best,
+        "Tekrar Oyna",
+        () => initBlast(true)
+      );
+    }
+
+    function placeBlastPiece(piece, startR, startC, wasOptimal = false) {
+      let cellsPlaced = 0;
+      const placedCoords = [];
+
+      for (let r = 0; r < piece.shape.length; r++) {
+        for (let c = 0; c < piece.shape[r].length; c++) {
+          if (piece.shape[r][c]) {
+            const gr = startR + r;
+            const gc = startC + c;
+            blastState.grid[gr][gc] = piece.color;
+            placedCoords.push({ r: gr, c: gc });
+            cellsPlaced++;
+          }
+        }
+      }
+
+      blastState.bestMoveCache = null;
+      const { boardX, boardY, cellSize } = blastState.layout;
+      const dropCenterX = boardX + (startC + piece.shape[0].length / 2) * cellSize;
+      const dropCenterY = boardY + (startR + piece.shape.length / 2) * cellSize;
+
+      let totalGain = cellsPlaced * 2;
+      const bonusMessages = [];
+
+      // Cismi koyduktan sonra en uygun hamle ise karelerin üzerinde sembol çıkar ve kaybolur
+      if (wasOptimal) {
+        totalGain += 25;
+        sfx.perfectMove();
+        triggerHaptic(22);
+        placedCoords.forEach(pos => {
+          blastState.optimalPlacedStars.push({ r: pos.r, c: pos.c, life: 1.0 });
+        });
+        bonusMessages.push({ text: '★ EN UYGUN HAMLE! +25', color: '#80deea' });
+      } else {
+        sfx.place();
+        triggerHaptic(15);
+      }
+
+      const fullRows = [];
+      const fullCols = [];
+
+      for (let r = 0; r < 8; r++) {
+        if (blastState.grid[r].every(cell => cell !== null)) fullRows.push(r);
+      }
+      for (let c = 0; c < 8; c++) {
+        let full = true;
+        for (let r = 0; r < 8; r++) {
+          if (blastState.grid[r][c] === null) { full = false; break; }
+        }
+        if (full) fullCols.push(c);
+      }
+
+      const totalCleared = fullRows.length + fullCols.length;
+      if (totalCleared > 0) {
+        blastState.combo++;
+        blastState.streak++;
+
+        const toClear = new Set();
+        fullRows.forEach(r => {
+          for (let c = 0; c < 8; c++) toClear.add(`${r},${c}`);
+        });
+        fullCols.forEach(c => {
+          for (let r = 0; r < 8; r++) toClear.add(`${r},${c}`);
+        });
+
+        toClear.forEach(key => {
+          const [r, c] = key.split(',').map(Number);
+          const colKey = blastState.grid[r][c];
+          if (colKey) {
+            spawnParticles(
+              boardX + (c + 0.5) * cellSize,
+              boardY + (r + 0.5) * cellSize,
+              BLOCK_COLORS[colKey],
+              10
+            );
+          }
+          blastState.grid[r][c] = null;
+        });
+
+        let lineBonus = totalCleared * 25;
+        if (totalCleared === 2) {
+          lineBonus += 30;
+          bonusMessages.push({ text: 'ÇİFTE PATLAMA! +30', color: '#ffab40' });
+        } else if (totalCleared === 3) {
+          lineBonus += 75;
+          bonusMessages.push({ text: 'ÜÇLÜ PATLAMA! +75', color: '#ff7043' });
+        } else if (totalCleared >= 4) {
+          lineBonus += totalCleared * 40;
+          bonusMessages.push({ text: `MEGA PATLAMA! +${totalCleared * 40}`, color: '#ff5252' });
+        }
+
+        if (blastState.streak > 1) {
+          const streakBonus = blastState.streak * 20;
+          lineBonus += streakBonus;
+          bonusMessages.push({ text: `🔥 SERİ x${blastState.streak}! +${streakBonus}`, color: '#ffca28' });
+        } else if (bonusMessages.length === 0) {
+          bonusMessages.push({ text: `+${lineBonus}`, color: '#ffca28' });
+        }
+
+        const isBoardEmpty = blastState.grid.every(row => row.every(cell => cell === null));
+        if (isBoardEmpty) {
+          lineBonus += 300;
+          bonusMessages.push({ text: '👑 TAM TEMİZLİK! +300', color: '#69f0ae' });
+        }
+
+        totalGain += lineBonus;
+        screenShake = Math.min(11, totalCleared * 3.2);
+        sfx.clear(blastState.streak);
+        triggerHaptic(35);
+      } else {
+        blastState.combo = 0;
+        blastState.streak = 0;
+      }
+
+      blastState.score += totalGain;
+
+      bonusMessages.forEach((msg, idx) => {
+        spawnFloatingText(
+          dropCenterX,
+          dropCenterY - idx * 28,
+          msg.text,
+          msg.color
+        );
+      });
+
+      if (blastState.score > blastState.best) {
+        blastState.best = blastState.score;
+        localStorage.setItem('blockduo_best_blast', blastState.best);
+      }
+      updateBlastHUD();
+      saveBlastProgress();
+
+      if (blastState.tray.every(p => p === null)) {
+        refillBlastTray();
+      } else {
+        checkBlastGameOver();
+      }
+    }
+
+    function updateBlastHUD() {
+      document.getElementById('blast-score').textContent = blastState.score;
+      document.getElementById('blast-best').textContent = blastState.best;
+      document.getElementById('menu-best-blast').textContent = blastState.best;
+    }
+
+    function computeBlastLayout(w, h) {
+      const pad = 12;
+      const trayHeight = Math.min(135, h * 0.24);
+      const availH = h - trayHeight - pad * 2;
+      const availW = w - pad * 2;
+      const boardSize = Math.min(availW, availH);
+      const cellSize = boardSize / 8;
+      const boardX = (w - boardSize) / 2;
+      const boardY = Math.max(pad, (availH - boardSize) / 2 + pad * 0.5);
+      const trayY = boardY + boardSize + 14;
+
+      blastState.layout = { boardX, boardY, boardSize, cellSize, trayY, trayHeight, w, h };
+    }
+
+    function renderBlast(dt) {
+      blastState.pulseTime += dt * 7;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      computeBlastLayout(w, h);
+      const { boardX, boardY, boardSize, cellSize, trayY, trayHeight } = blastState.layout;
+
+      ctx.fillStyle = '#4a2e1b';
+      roundRect(ctx, boardX - 6, boardY - 6, boardSize + 12, boardSize + 12, 14);
+      ctx.fill();
+
+      ctx.fillStyle = '#5c3a24';
+      roundRect(ctx, boardX, boardY, boardSize, boardSize, 10);
+      ctx.fill();
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cx = boardX + c * cellSize;
+          const cy = boardY + r * cellSize;
+
+          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(35, 19, 10, 0.42)' : 'rgba(35, 19, 10, 0.32)';
+          roundRect(ctx, cx + 2, cy + 2, cellSize - 4, cellSize - 4, 5);
+          ctx.fill();
+
+          if (blastState.grid[r][c]) {
+            drawBeveledBlock(ctx, cx, cy, cellSize, blastState.grid[r][c]);
+          }
+        }
+      }
+
+      // En uygun hamle yapıldığında karelerin üzerinde çıkan ve sönerek kaybolan yıldız sembolleri
+      for (let i = blastState.optimalPlacedStars.length - 1; i >= 0; i--) {
+        const star = blastState.optimalPlacedStars[i];
+        star.life -= dt * 1.15;
+        if (star.life <= 0) {
+          blastState.optimalPlacedStars.splice(i, 1);
+          continue;
+        }
+        const cx = boardX + star.c * cellSize;
+        const cy = boardY + star.r * cellSize;
+        const scalePop = 1 + Math.sin((1 - star.life) * Math.PI) * 0.25;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, star.life);
+        ctx.strokeStyle = '#ffee58';
+        ctx.lineWidth = 2.4;
+        roundRect(ctx, cx + 2, cy + 2, cellSize - 4, cellSize - 4, 6);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff9c4';
+        ctx.shadowColor = '#ffca28';
+        ctx.shadowBlur = 10;
+        drawStarSymbol(
+          ctx,
+          cx + cellSize / 2,
+          cy + cellSize / 2,
+          cellSize * 0.28 * scalePop,
+          cellSize * 0.13 * scalePop
+        );
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Sürükleme önizlemesi (Koymadan önce yıldız göstermez; yalnızca gölge ve kırılacak satır/sütun vurgusu)
+      if (blastState.dragging && blastState.hoverCell) {
+        const { r: hr, c: hc } = blastState.hoverCell;
+        const piece = blastState.dragging.piece;
+
+        if (canPlaceBlast(piece.shape, hr, hc)) {
+          for (let r = 0; r < piece.shape.length; r++) {
+            for (let c = 0; c < piece.shape[r].length; c++) {
+              if (piece.shape[r][c]) {
+                const cx = boardX + (hc + c) * cellSize;
+                const cy = boardY + (hr + r) * cellSize;
+                drawBeveledBlock(ctx, cx, cy, cellSize, piece.color, 0.52);
+              }
+            }
+          }
+
+          const tempGrid = blastState.grid.map(row => [...row]);
+          for (let r = 0; r < piece.shape.length; r++) {
+            for (let c = 0; c < piece.shape[r].length; c++) {
+              if (piece.shape[r][c]) tempGrid[hr + r][hc + c] = piece.color;
+            }
+          }
+
+          const previewRows = [];
+          const previewCols = [];
+          for (let r = 0; r < 8; r++) {
+            if (tempGrid[r].every(v => v !== null)) previewRows.push(r);
+          }
+          for (let c = 0; c < 8; c++) {
+            if (tempGrid.every(row => row[c] !== null)) previewCols.push(c);
+          }
+
+          if (previewRows.length > 0 || previewCols.length > 0) {
+            const pulse = 0.5 + 0.5 * Math.sin(blastState.pulseTime);
+            const fillAlpha = 0.28 + pulse * 0.16;
+            const strokeAlpha = 0.78 + pulse * 0.22;
+
+            ctx.save();
+            const highlightedCells = new Set();
+            previewRows.forEach(r => { for (let c = 0; c < 8; c++) highlightedCells.add(`${r},${c}`); });
+            previewCols.forEach(c => { for (let r = 0; r < 8; r++) highlightedCells.add(`${r},${c}`); });
+
+            highlightedCells.forEach(key => {
+              const [r, c] = key.split(',').map(Number);
+              const cx = boardX + c * cellSize;
+              const cy = boardY + r * cellSize;
+              drawBeveledBlock(ctx, cx, cy, cellSize, piece.color, 0.45);
+              ctx.fillStyle = `rgba(255, 241, 118, ${fillAlpha})`;
+              roundRect(ctx, cx + 2, cy + 2, cellSize - 4, cellSize - 4, 6);
+              ctx.fill();
+            });
+
+            ctx.strokeStyle = `rgba(255, 238, 88, ${strokeAlpha})`;
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = '#ffca28';
+            ctx.shadowBlur = 14;
+
+            previewRows.forEach(r => {
+              roundRect(ctx, boardX + 1.5, boardY + r * cellSize + 1.5, boardSize - 3, cellSize - 3, 8);
+              ctx.stroke();
+            });
+
+            previewCols.forEach(c => {
+              roundRect(ctx, boardX + c * cellSize + 1.5, boardY + 1.5, cellSize - 3, boardSize - 3, 8);
+              ctx.stroke();
+            });
+
+            ctx.restore();
+          }
+        }
+      }
+
+      const slotW = boardSize / 3;
+      for (let i = 0; i < 3; i++) {
+        const piece = blastState.tray[i];
+        if (!piece) continue;
+        if (blastState.dragging && blastState.dragging.index === i) continue;
+
+        piece.scale = Math.min(1, piece.scale + dt * 6);
+        const miniSize = Math.min(cellSize * 0.56, 26) * piece.scale;
+        const pw = piece.shape[0].length * miniSize;
+        const ph = piece.shape.length * miniSize;
+        const sx = boardX + i * slotW + (slotW - pw) / 2;
+        const sy = trayY + (trayHeight - ph) / 2 - 6;
+
+        for (let r = 0; r < piece.shape.length; r++) {
+          for (let c = 0; c < piece.shape[r].length; c++) {
+            if (piece.shape[r][c]) {
+              drawBeveledBlock(ctx, sx + c * miniSize, sy + r * miniSize, miniSize, piece.color);
+            }
+          }
+        }
+      }
+
+      if (blastState.dragging) {
+        const { piece, x, y } = blastState.dragging;
+        const pw = piece.shape[0].length * cellSize;
+        const ph = piece.shape.length * cellSize;
+        const drawX = x - pw / 2;
+        const drawY = y - ph - cellSize * 0.6;
+
+        for (let r = 0; r < piece.shape.length; r++) {
+          for (let c = 0; c < piece.shape[r].length; c++) {
+            if (piece.shape[r][c]) {
+              drawBeveledBlock(
+                ctx,
+                drawX + c * cellSize,
+                drawY + r * cellSize,
+                cellSize,
+                piece.color,
+                0.95
+              );
+            }
+          }
+        }
+      }
+    }
+
+    /* ==========================================================================
+       7. MOD 2: BLOCK CRUSH MOTORU (ORİJİNAL BÜTÜN HAYALET & ANINDA BÖLÜNME FİZİĞİ)
+       ========================================================================== */
+    const CRUSH_COLS = 14;
+    const CRUSH_ROWS = 22;
+
+    const crushState = {
+      grid: [],
+      queue: [],
+      activePiece: null,   // { shape, color, row, col, visualRow, visualCol }
+      fallingCells: [],    // { col, currentRow, targetRow, color, speed }
+      lastSplitCount: 0,
+      crushStreak: 0,
+      score: 0,
+      level: parseInt(localStorage.getItem('blockduo_level_crush') || '1', 10),
+      timeLeft: 180,
+      timerAccum: 0,
+      fallAccum: 0,
+      softDrop: false,
+      targetRow: 10,
+      layout: {},
+      touchState: null
+    };
+
+    function rotateMatrixCW(matrix) {
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+      const res = Array.from({ length: cols }, () => Array(rows).fill(0));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          res[c][rows - 1 - r] = matrix[r][c];
+        }
+      }
+      return res;
+    }
+
+    function createRandomCrushItem() {
+      const shape = CRUSH_SHAPES[Math.floor(Math.random() * CRUSH_SHAPES.length)];
+      return { shape, color: 'orange' };
+    }
+
+    function initCrush(keepLevel = false, forceFresh = false) {
+      if (!forceFresh && !keepLevel && loadCrushProgress()) {
+        return;
+      }
+
+      if (!keepLevel) {
+        crushState.score = 0;
+      }
+      crushState.timeLeft = Math.max(100, 190 - crushState.level * 3);
+      crushState.timerAccum = 0;
+      crushState.fallAccum = 0;
+      crushState.softDrop = false;
+      crushState.fallingCells = [];
+      crushState.lastSplitCount = 0;
+      crushState.crushStreak = 0;
+      crushState.targetRow = 10;
+
+      crushState.grid = Array.from({ length: CRUSH_ROWS }, () => Array(CRUSH_COLS).fill(null));
+      const tunnelCenterBase = Math.floor(CRUSH_COLS / 2);
+
+      for (let r = 0; r < CRUSH_ROWS; r++) {
+        const wave = Math.round(Math.sin((r + crushState.level) * 0.85) * 1.6);
+        const holeCenter = Math.max(2, Math.min(CRUSH_COLS - 3, tunnelCenterBase + wave));
+
+        for (let c = 0; c < CRUSH_COLS; c++) {
+          if (r < crushState.targetRow) {
+            const edgeDist = Math.min(c, CRUSH_COLS - 1 - c);
+            const wallHeight = Math.max(0, 4 - edgeDist);
+            if (r >= crushState.targetRow - wallHeight) {
+              crushState.grid[r][c] = 'orange';
+            }
+          } else if (r === crushState.targetRow) {
+            const gapWidth = (crushState.level % 2 === 0) ? 2 : 3;
+            const gapStart = holeCenter - Math.floor(gapWidth / 2);
+            if (c < gapStart || c >= gapStart + gapWidth) {
+              crushState.grid[r][c] = 'yellow';
+            }
+          } else {
+            const tunnelRadius = (r % 3 === 0) ? 1 : 0;
+            if (Math.abs(c - holeCenter) > tunnelRadius) {
+              crushState.grid[r][c] = 'orange';
+            }
+          }
+        }
+      }
+
+      crushState.queue = Array.from({ length: 5 }, () => createRandomCrushItem());
+      spawnNextCrushPiece();
+      updateCrushHUD();
+      saveCrushProgress();
+    }
+
+    function canCrushPieceFit(shape, testRow, testCol) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (shape[r][c]) {
+            const gr = testRow + r;
+            const gc = testCol + c;
+            if (gc < 0 || gc >= CRUSH_COLS || gr >= CRUSH_ROWS) return false;
+            if (gr >= 0 && crushState.grid[gr][gc] !== null) return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function spawnNextCrushPiece() {
+      const next = crushState.queue.shift();
+      crushState.queue.push(createRandomCrushItem());
+      crushState.softDrop = false;
+      crushState.fallAccum = 0;
+      crushState.touchState = null;
+
+      const startCol = Math.floor((CRUSH_COLS - next.shape[0].length) / 2);
+      const startRow = 0;
+
+      if (!canCrushPieceFit(next.shape, startRow, startCol)) {
+        crushState.activePiece = null;
+        clearCrushProgress();
+        sfx.gameOver();
+        openGameModal(
+          "Kuyu Doldu!",
+          "Yukarıdan gelen yeni bloklar için yer kalmadı.",
+          "SKORUN", crushState.score,
+          "SEVİYE", crushState.level,
+          "Seviyeyi Tekrarla",
+          () => initCrush(true, true)
+        );
+        return;
+      }
+
+      crushState.activePiece = {
+        shape: next.shape,
+        color: next.color,
+        row: startRow,
+        col: startCol,
+        visualRow: startRow,
+        visualCol: startCol
+      };
+      saveCrushProgress();
+    }
+
+    function moveCrushHorizontal(dir) {
+      const ap = crushState.activePiece;
+      if (!ap) return false;
+      if (canCrushPieceFit(ap.shape, ap.row, ap.col + dir)) {
+        ap.col += dir;
+        sfx.pickup();
+        return true;
+      }
+      return false;
+    }
+
+    function rotateCrushActive() {
+      const ap = crushState.activePiece;
+      if (!ap) return;
+      const rotated = rotateMatrixCW(ap.shape);
+      const kicks = [0, -1, 1, -2, 2];
+      for (const offset of kicks) {
+        if (canCrushPieceFit(rotated, ap.row, ap.col + offset)) {
+          ap.shape = rotated;
+          ap.col += offset;
+          sfx.pickup();
+          triggerHaptic(10);
+          saveCrushProgress();
+          return;
+        }
+      }
+      sfx.invalid();
+    }
+
+    function hardDropCrush() {
+      const ap = crushState.activePiece;
+      if (!ap) return;
+      while (canCrushPieceFit(ap.shape, ap.row + 1, ap.col)) {
+        ap.row++;
+      }
+      ap.visualRow = ap.row;
+      lockCrushPiece();
+    }
+
+    /* Parça zemine değdiği anda gecikmesiz bölünür ve altı boş kareler anında hızla düşer */
+    function lockCrushPiece() {
+      const ap = crushState.activePiece;
+      if (!ap) return;
+
+      sfx.place();
+      triggerHaptic(16);
+
+      const newFalling = [];
+      let hadSplit = false;
+
+      for (let c = 0; c < ap.shape[0].length; c++) {
+        const gc = ap.col + c;
+        if (gc < 0 || gc >= CRUSH_COLS) continue;
+
+        const colRows = [];
+        for (let r = ap.shape.length - 1; r >= 0; r--) {
+          if (ap.shape[r][c]) {
+            colRows.push(ap.row + r);
+          }
+        }
+
+        let floorLimit = CRUSH_ROWS;
+        for (const startGr of colRows) {
+          if (startGr < 0) continue;
+          let targetGr = startGr;
+          while (targetGr + 1 < floorLimit && crushState.grid[targetGr + 1][gc] === null) {
+            targetGr++;
+          }
+          floorLimit = targetGr;
+
+          if (targetGr > startGr) {
+            hadSplit = true;
+            newFalling.push({
+              col: gc,
+              currentRow: startGr,
+              targetRow: targetGr,
+              color: (targetGr === crushState.targetRow) ? 'yellow' : 'orange',
+              speed: 28 // Anında akıcı yerçekimi hızı (hücre/sn)
+            });
+          } else {
+            crushState.grid[targetGr][gc] = (targetGr === crushState.targetRow) ? 'yellow' : 'orange';
+          }
+        }
+      }
+
+      crushState.activePiece = null;
+      crushState.lastSplitCount = newFalling.length;
+
+      if (hadSplit && newFalling.length > 0) {
+        sfx.cascade();
+        crushState.fallingCells = newFalling;
+      } else {
+        resolveCrushBoardAfterSettle();
+      }
+    }
+
+    function resolveCrushBoardAfterSettle() {
+      let clearedCount = 0;
+      const { wellX, wellY, cellSize } = crushState.layout;
+      const centerX = wellX + cellSize * (CRUSH_COLS / 2);
+      const centerY = wellY + crushState.targetRow * cellSize;
+      const bonusTexts = [];
+
+      if (crushState.lastSplitCount >= 3) {
+        const splitBonus = crushState.lastSplitCount * 5;
+        crushState.score += splitBonus;
+        bonusTexts.push({ text: `⚡ BÖLÜNME DOLGUSU! +${splitBonus}`, color: '#80deea' });
+      }
+      crushState.lastSplitCount = 0;
+
+      for (let r = CRUSH_ROWS - 1; r >= 0; r--) {
+        if (crushState.grid[r].every(cell => cell !== null)) {
+          clearedCount++;
+          for (let c = 0; c < CRUSH_COLS; c++) {
+            spawnParticles(
+              wellX + (c + 0.5) * cellSize,
+              wellY + (r + 0.5) * cellSize,
+              BLOCK_COLORS.yellow,
+              4
+            );
+          }
+          crushState.grid.splice(r, 1);
+          crushState.grid.unshift(Array(CRUSH_COLS).fill(null));
+          r++;
+        }
+      }
+
+      if (clearedCount > 0) {
+        crushState.crushStreak++;
+        let pts = clearedCount * 20;
+
+        if (clearedCount === 2) {
+          pts += 35;
+          bonusTexts.push({ text: 'ÇİFTE KATMAN! +35', color: '#ffab40' });
+        } else if (clearedCount >= 3) {
+          pts += clearedCount * 30;
+          bonusTexts.push({ text: `MEGA KAZI! +${clearedCount * 30}`, color: '#ff5252' });
+        }
+
+        if (crushState.crushStreak > 1) {
+          const streakPts = crushState.crushStreak * 15;
+          pts += streakPts;
+          bonusTexts.push({ text: `🔥 KAZI SERİSİ x${crushState.crushStreak}! +${streakPts}`, color: '#ffca28' });
+        } else if (bonusTexts.length === 0) {
+          bonusTexts.push({ text: `KATMAN KIRILDI! +${pts}`, color: '#ffca28' });
+        }
+
+        crushState.score += pts;
+        crushState.timeLeft = Math.min(260, crushState.timeLeft + clearedCount * 8);
+        screenShake = Math.min(10, clearedCount * 4);
+        sfx.clear(crushState.crushStreak);
+        triggerHaptic(35);
+
+        for (let c = 0; c < CRUSH_COLS; c++) {
+          if (crushState.grid[crushState.targetRow][c] !== null) {
+            crushState.grid[crushState.targetRow][c] = 'yellow';
+          }
+        }
+      } else {
+        crushState.crushStreak = 0;
+      }
+
+      bonusTexts.forEach((b, idx) => {
+        spawnFloatingText(centerX, centerY - idx * 28, b.text, b.color);
+      });
+
+      updateCrushHUD();
+
+      const remainingFilledRows = crushState.grid.slice(crushState.targetRow).filter(
+        row => row.some(cell => cell !== null)
+      ).length;
+
+      if (remainingFilledRows <= 4) {
+        crushState.activePiece = null;
+        crushState.level++;
+        localStorage.setItem('blockduo_level_crush', crushState.level);
+        document.getElementById('menu-best-crush').textContent = crushState.level;
+        clearCrushProgress();
+        sfx.levelUp();
+        openGameModal(
+          `Seviye ${crushState.level - 1} Tamamlandı!`,
+          "Harika kazı! Yeni derinlik ve taze bloklar hazır.",
+          "TOPLAM SKOR", crushState.score,
+          "YENİ SEVİYE", crushState.level,
+          "Sonraki Seviye",
+          () => initCrush(true, true)
+        );
+        return;
+      }
+
+      spawnNextCrushPiece();
+    }
+
+    function updateCrushHUD() {
+      document.getElementById('crush-time').textContent = Math.ceil(crushState.timeLeft);
+      document.getElementById('crush-score').textContent = crushState.score;
+      document.getElementById('crush-level').textContent = crushState.level;
+      document.getElementById('menu-best-crush').textContent = crushState.level;
+    }
+
+    function computeCrushLayout(w, h) {
+      const framePad = 8;
+      const topTrayH = Math.min(72, h * 0.13);
+      const wellTop = framePad + topTrayH + 8;
+      const availH = h - wellTop - framePad;
+      const availW = w - framePad * 2;
+
+      const cellSize = Math.min(availW / CRUSH_COLS, availH / CRUSH_ROWS);
+      const wellW = cellSize * CRUSH_COLS;
+      const wellH = cellSize * CRUSH_ROWS;
+      const wellX = (w - wellW) / 2;
+      const wellY = wellTop + (availH - wellH) / 2;
+
+      crushState.layout = {
+        framePad,
+        topTrayY: framePad,
+        topTrayH,
+        wellX,
+        wellY,
+        wellW,
+        wellH,
+        cellSize,
+        w,
+        h
+      };
+    }
+
+    function updateCrush(dt) {
+      if (document.getElementById('game-modal').classList.contains('active')) return;
+      if (document.getElementById('help-modal').classList.contains('active')) return;
+
+      if (crushState.timeLeft > 0) {
+        crushState.timeLeft -= dt;
+        crushState.timerAccum += dt;
+        if (crushState.timerAccum >= 1.0) {
+          crushState.timerAccum = 0;
+          document.getElementById('crush-time').textContent = Math.max(0, Math.ceil(crushState.timeLeft));
+          saveCrushProgress();
+        }
+        if (crushState.timeLeft <= 0) {
+          crushState.timeLeft = 0;
+          crushState.activePiece = null;
+          crushState.fallingCells = [];
+          clearCrushProgress();
+          sfx.gameOver();
+          openGameModal(
+            "Süre Doldu!",
+            "Zaman dolmadan tüm katmanları kıramadın.",
+            "SKORUN", crushState.score,
+            "SEVİYE", crushState.level,
+            "Tekrar Dene",
+            () => initCrush(true, true)
+          );
+          return;
+        }
+      }
+
+      // 1. Parçadan kopup aşağı süzülen bireysel blokların ivmeli ve akıcı animasyonu
+      if (crushState.fallingCells.length > 0) {
+        let allLanded = true;
+        for (let i = crushState.fallingCells.length - 1; i >= 0; i--) {
+          const fc = crushState.fallingCells[i];
+          fc.speed += 65 * dt; // Yerçekimi ivmesi
+          fc.currentRow += fc.speed * dt;
+          if (fc.currentRow >= fc.targetRow) {
+            crushState.grid[fc.targetRow][fc.col] = fc.color;
+            crushState.fallingCells.splice(i, 1);
+          } else {
+            allLanded = false;
+          }
+        }
+        if (allLanded) {
+          sfx.place();
+          triggerHaptic(10);
+          resolveCrushBoardAfterSettle();
+        }
+        return;
+      }
+
+      // 2. Yukarıdan inen aktif parçanın hareketi (zemine değdiği an gecikmesiz bölünür)
+      const ap = crushState.activePiece;
+      if (ap) {
+        const baseInterval = Math.max(0.26, 0.72 - crushState.level * 0.015);
+        const interval = crushState.softDrop ? 0.045 : baseInterval;
+        const canFallMore = canCrushPieceFit(ap.shape, ap.row + 1, ap.col);
+
+        if (!canFallMore) {
+          ap.visualRow = ap.row;
+          lockCrushPiece();
+          return;
+        }
+
+        crushState.fallAccum += dt;
+        if (crushState.fallAccum >= interval) {
+          crushState.fallAccum = 0;
+          ap.row++;
+          if (!canCrushPieceFit(ap.shape, ap.row + 1, ap.col)) {
+            ap.visualRow = ap.row;
+            lockCrushPiece();
+            return;
+          }
+        }
+
+        const subRowProgress = Math.min(0.98, crushState.fallAccum / interval);
+        const targetVisualRow = ap.row + subRowProgress;
+
+        ap.visualRow += (targetVisualRow - ap.visualRow) * Math.min(1, dt * 36);
+        ap.visualCol += (ap.col - ap.visualCol) * Math.min(1, dt * 36);
+      }
+    }
+
+    function renderCrush(dt) {
+      updateCrush(dt);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      computeCrushLayout(w, h);
+      const { topTrayY, topTrayH, wellX, wellY, wellW, wellH, cellSize } = crushState.layout;
+
+      // Dış Ahşap Kasa Çerçevesi
+      ctx.fillStyle = '#c48a47';
+      roundRect(ctx, wellX - 6, topTrayY, wellW + 12, (wellY + wellH) - topTrayY + 6, 16);
+      ctx.fill();
+
+      // Üst 5'li Sıradaki Parçalar Tepsisi
+      ctx.fillStyle = '#b07636';
+      roundRect(ctx, wellX, topTrayY + 4, wellW, topTrayH - 4, 10);
+      ctx.fill();
+
+      const slotGap = 6;
+      const slotW = (wellW - slotGap * 6) / 5;
+      const slotH = topTrayH - 14;
+
+      for (let i = 0; i < 5; i++) {
+        const sx = wellX + slotGap + i * (slotW + slotGap);
+        const sy = topTrayY + 9;
+
+        ctx.fillStyle = i === 0 ? '#70441d' : '#5c3818';
+        roundRect(ctx, sx, sy, slotW, slotH, 8);
+        ctx.fill();
+
+        if (i === 0) {
+          ctx.strokeStyle = '#ffca28';
+          ctx.lineWidth = 1.5;
+          roundRect(ctx, sx, sy, slotW, slotH, 8);
+          ctx.stroke();
+        }
+
+        const item = crushState.queue[i];
+        if (item) {
+          const miniSize = Math.min((slotW - 8) / 4, (slotH - 8) / 4, 13);
+          const pw = item.shape[0].length * miniSize;
+          const ph = item.shape.length * miniSize;
+          const px = sx + (slotW - pw) / 2;
+          const py = sy + (slotH - ph) / 2;
+
+          for (let r = 0; r < item.shape.length; r++) {
+            for (let c = 0; c < item.shape[r].length; c++) {
+              if (item.shape[r][c]) {
+                drawBeveledBlock(ctx, px + c * miniSize, py + r * miniSize, miniSize, item.color);
+              }
+            }
+          }
+        }
+      }
+
+      // Koyu Ahşap Kuyu Arka Planı
+      ctx.fillStyle = '#3b200e';
+      roundRect(ctx, wellX, wellY, wellW, wellH, 8);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      for (let c = 0; c < CRUSH_COLS; c += 2) {
+        ctx.fillRect(wellX + c * cellSize, wellY, cellSize, wellH);
+      }
+
+      // Sarı Hedef Katman Şeridi Vurgusu
+      ctx.fillStyle = 'rgba(255, 213, 79, 0.16)';
+      ctx.fillRect(wellX, wellY + crushState.targetRow * cellSize, wellW, cellSize);
+
+      // Kuyu Blokları
+      for (let r = 0; r < CRUSH_ROWS; r++) {
+        for (let c = 0; c < CRUSH_COLS; c++) {
+          const colorKey = crushState.grid[r][c];
+          if (colorKey) {
+            drawBeveledBlock(ctx, wellX + c * cellSize, wellY + r * cellSize, cellSize, colorKey);
+          }
+        }
+      }
+
+      // Bölünüp Çukurlara Süzülen Bireysel Kareler
+      for (const fc of crushState.fallingCells) {
+        drawBeveledBlock(
+          ctx,
+          wellX + fc.col * cellSize,
+          wellY + fc.currentRow * cellSize,
+          cellSize,
+          fc.color
+        );
+      }
+
+      // Yukarıdan Süzülen Aktif Parça + Orijinal Bütün Şeklinde Hayalet Önizleme
+      const ap = crushState.activePiece;
+      if (ap) {
+        let stopRow = ap.row;
+        while (canCrushPieceFit(ap.shape, stopRow + 1, ap.col)) {
+          stopRow++;
+        }
+
+        const pw = ap.shape[0].length * cellSize;
+        ctx.fillStyle = crushState.softDrop ? 'rgba(255, 213, 79, 0.12)' : 'rgba(255, 248, 231, 0.06)';
+        ctx.fillRect(wellX + ap.visualCol * cellSize, wellY + ap.visualRow * cellSize, pw, (stopRow - ap.visualRow + ap.shape.length) * cellSize);
+
+        // Hayalet konumu cismin orijinal bütün haliyle gösterilir
+        if (stopRow > ap.row) {
+          for (let r = 0; r < ap.shape.length; r++) {
+            for (let c = 0; c < ap.shape[r].length; c++) {
+              if (ap.shape[r][c]) {
+                drawBeveledBlock(
+                  ctx,
+                  wellX + (ap.col + c) * cellSize,
+                  wellY + (stopRow + r) * cellSize,
+                  cellSize,
+                  ap.color,
+                  0.9,
+                  true
+                );
+              }
+            }
+          }
+        }
+
+        // Aktif parça
+        for (let r = 0; r < ap.shape.length; r++) {
+          for (let c = 0; c < ap.shape[r].length; c++) {
+            if (ap.shape[r][c]) {
+              drawBeveledBlock(
+                ctx,
+                wellX + (ap.visualCol + c) * cellSize,
+                wellY + (ap.visualRow + r) * cellSize,
+                cellSize,
+                ap.color
+              );
+            }
+          }
+        }
+      }
+    }
+
+    /* ==========================================================================
+       8. DOKUNMATİK (YÖN SONRASI AŞAĞI HIZLANMA & YATAY KİLİT), FARE & KLAVYE
+       ========================================================================== */
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function onPointerDown(e) {
+      if (!currentMode) return;
+      sfx.init();
+      const pos = getPointerPos(e);
+
+      if (currentMode === 'blast') {
+        const { boardX, boardSize, trayY, trayHeight } = blastState.layout;
+        if (pos.y >= trayY - 15 && pos.y <= trayY + trayHeight + 25) {
+          const slotW = boardSize / 3;
+          const idx = Math.floor((pos.x - boardX) / slotW);
+          if (idx >= 0 && idx < 3 && blastState.tray[idx]) {
+            blastState.dragging = {
+              index: idx,
+              piece: blastState.tray[idx],
+              x: pos.x,
+              y: pos.y
+            };
+            sfx.pickup();
+            triggerHaptic(10);
+          }
+        }
+      } else if (currentMode === 'crush' && crushState.activePiece) {
+        crushState.touchState = {
+          startX: pos.x,
+          startY: pos.y,
+          lastStepX: pos.x,
+          dropAnchorY: pos.y,
+          time: performance.now(),
+          verticalLocked: false,
+          moved: false
+        };
+      }
+    }
+
+    function onPointerMove(e) {
+      if (!currentMode) return;
+      const pos = getPointerPos(e);
+
+      if (currentMode === 'blast' && blastState.dragging) {
+        blastState.dragging.x = pos.x;
+        blastState.dragging.y = pos.y;
+
+        const { boardX, boardY, cellSize } = blastState.layout;
+        const piece = blastState.dragging.piece;
+        const pw = piece.shape[0].length * cellSize;
+        const ph = piece.shape.length * cellSize;
+
+        const topLeftX = pos.x - pw / 2;
+        const topLeftY = pos.y - ph - cellSize * 0.6;
+
+        const c = Math.round((topLeftX - boardX) / cellSize);
+        const r = Math.round((topLeftY - boardY) / cellSize);
+
+        if (r >= -1 && r < 8 && c >= -1 && c < 8) {
+          blastState.hoverCell = { r, c };
+        } else {
+          blastState.hoverCell = null;
+        }
+      } else if (currentMode === 'crush' && crushState.touchState && crushState.activePiece) {
+        const ts = crushState.touchState;
+        const { cellSize } = crushState.layout;
+        const stepThreshold = Math.max(17, cellSize * 0.92);
+        const dropTriggerDist = Math.max(22, cellSize * 1.15);
+
+        if (!ts.verticalLocked) {
+          const dx = pos.x - ts.lastStepX;
+          if (Math.abs(dx) >= stepThreshold) {
+            const steps = Math.trunc(dx / stepThreshold);
+            const dir = steps > 0 ? 1 : -1;
+            if (moveCrushHorizontal(dir)) {
+              ts.moved = true;
+            }
+            ts.lastStepX += dir * stepThreshold;
+            ts.dropAnchorY = pos.y;
+          }
+
+          const dyFromAnchor = pos.y - ts.dropAnchorY;
+          if (dyFromAnchor >= dropTriggerDist) {
+            ts.verticalLocked = true;
+            crushState.softDrop = true;
+            ts.moved = true;
+            triggerHaptic(8);
+          }
+        } else {
+          const dyFromAnchor = pos.y - ts.dropAnchorY;
+          crushState.softDrop = dyFromAnchor >= dropTriggerDist * 0.55;
+        }
+      }
+    }
+
+    function onPointerUp(e) {
+      if (currentMode === 'blast' && blastState.dragging) {
+        const { index, piece } = blastState.dragging;
+        if (blastState.hoverCell && canPlaceBlast(piece.shape, blastState.hoverCell.r, blastState.hoverCell.c)) {
+          const wasOptimal = isOptimalPlacement(index, piece.shape, blastState.hoverCell.r, blastState.hoverCell.c);
+          blastState.tray[index] = null;
+          placeBlastPiece(piece, blastState.hoverCell.r, blastState.hoverCell.c, wasOptimal);
+        } else {
+          sfx.invalid();
+        }
+        blastState.dragging = null;
+        blastState.hoverCell = null;
+        blastState.bestMoveCache = null;
+      } else if (currentMode === 'crush' && crushState.touchState) {
+        const ts = crushState.touchState;
+        const elapsed = performance.now() - ts.time;
+
+        if (!ts.moved && elapsed < 260) {
+          rotateCrushActive();
+        }
+
+        crushState.softDrop = false;
+        crushState.touchState = null;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (currentMode !== 'crush' || !crushState.activePiece) return;
+      if (document.getElementById('game-modal').classList.contains('active')) return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        if (!crushState.softDrop) moveCrushHorizontal(-1);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        if (!crushState.softDrop) moveCrushHorizontal(1);
+      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        rotateCrushActive();
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        crushState.softDrop = true;
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        hardDropCrush();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        crushState.softDrop = false;
+      }
+    });
+
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onPointerDown(e); }, { passive: false });
+    window.addEventListener('touchmove', (e) => { if (currentMode) onPointerMove(e); }, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    /* ==========================================================================
+       9. ANA OYUN DÖNGÜSÜ & EKRAN YÖNETİMİ
+       ========================================================================== */
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (currentMode === 'blast') saveBlastProgress();
+        else if (currentMode === 'crush') saveCrushProgress();
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (currentMode === 'blast') saveBlastProgress();
+      else if (currentMode === 'crush') saveCrushProgress();
+    });
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      if (screenShake > 0.1) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+        screenShake *= Math.pow(0.04, dt);
+      }
+
+      if (currentMode === 'blast') {
+        renderBlast(dt);
+      } else if (currentMode === 'crush') {
+        renderCrush(dt);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 420 * dt;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        roundRect(ctx, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size, 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= 1.1 * dt;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '700 22px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#2c1a12';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function startGame(mode) {
+      sfx.init();
+      sfx.pickup();
+      currentMode = mode;
+      particles = [];
+      floatingTexts = [];
+
+      document.getElementById('menu-screen').classList.remove('active');
+      document.getElementById('game-screen').classList.add('active');
+
+      document.getElementById('stats-blast').style.display = mode === 'blast' ? 'flex' : 'none';
+      document.getElementById('stats-crush').style.display = mode === 'crush' ? 'flex' : 'none';
+
+      resizeCanvas();
+
+      if (mode === 'blast') {
+        initBlast(false);
+      } else {
+        initCrush(false, false);
+      }
+
+      if (!animFrameId) {
+        lastTime = 0;
+        animFrameId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function restartCurrentGame() {
+      sfx.pickup();
+      particles = [];
+      floatingTexts = [];
+      if (currentMode === 'blast') {
+        clearBlastProgress();
+        initBlast(true);
+      } else if (currentMode === 'crush') {
+        clearCrushProgress();
+        initCrush(true, true);
+      }
+    }
+
+    function confirmExit() {
+      sfx.pickup();
+      if (currentMode === 'blast') saveBlastProgress();
+      else if (currentMode === 'crush') saveCrushProgress();
+      returnToMenu();
+    }
+
+    function returnToMenu() {
+      currentMode = null;
+      closeGameModal();
+      document.getElementById('game-screen').classList.remove('active');
+      document.getElementById('menu-screen').classList.add('active');
+      updateBlastHUD();
+      updateCrushHUD();
+      updateResumeBadges();
+    }
+
+    let modalPrimaryAction = null;
+    function openGameModal(title, desc, s1Label, s1Val, s2Label, s2Val, btnText, action) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-stat1-label').textContent = s1Label;
+      document.getElementById('modal-stat1-val').textContent = s1Val;
+      document.getElementById('modal-stat2-label').textContent = s2Label;
+      document.getElementById('modal-stat2-val').textContent = s2Val;
+      document.getElementById('modal-primary-btn').textContent = btnText;
+      modalPrimaryAction = action;
+      document.getElementById('game-modal').classList.add('active');
+    }
+
+    function closeGameModal() {
+      document.getElementById('game-modal').classList.remove('active');
+    }
+
+    function handleModalPrimary() {
+      sfx.pickup();
+      closeGameModal();
+      if (modalPrimaryAction) modalPrimaryAction();
+    }
+
+    function showHowToPlay() {
+      sfx.pickup();
+      document.getElementById('help-modal').classList.add('active');
+    }
+
+    function closeHelpModal() {
+      sfx.pickup();
+      document.getElementById('help-modal').classList.remove('active');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSoundUI();
+      updateBlastHUD();
+      updateCrushHUD();
+      updateResumeBadges();
+    });
+  </script>
+</body>
+</html>
