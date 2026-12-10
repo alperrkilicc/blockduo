@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#3e2723" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Block Duo: Blast & Crush</title>
@@ -12,14 +12,15 @@
   <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
     :root {
-      --bg-dark: #2c1a12;
-      --bg-wood: #5d3a24;
-      --bg-panel: #432717;
-      --accent: #f2a63b;
-      --accent-glow: #ffd56b;
-      --text-light: #fff6e9;
-      --text-muted: #d7bfa8;
-      --shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      --bg-deep: #0b1120;
+      --bg-mid: #162038;
+      --card-bg: rgba(30, 41, 59, 0.72);
+      --card-border: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --blast-grad: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      --crush-grad: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+      --gold: #fbbf24;
     }
 
     * {
@@ -35,8 +36,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at top, #54331f 0%, #24130b 100%);
-      color: var(--text-light);
+      background: radial-gradient(circle at 20% 0%, #1e293b 0%, #0b1120 75%);
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       touch-action: none;
     }
@@ -44,12 +45,12 @@
     #app {
       width: 100%;
       height: 100%;
-      max-width: 500px;
+      max-width: 480px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       position: relative;
-      padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom) 14px;
     }
 
     .screen {
@@ -62,30 +63,45 @@
       display: flex;
     }
 
-    /* ANA MENÜ */
+    /* MODERN CAM (GLASSMORPHISM) ANA MENÜ */
     #menu-screen {
       justify-content: center;
       align-items: center;
-      gap: 20px;
-      padding: 20px 8px;
+      gap: 24px;
+      padding: 16px 4px;
     }
 
-    .logo-box {
+    .hero-header {
       text-align: center;
-      margin-bottom: 10px;
     }
 
-    .logo-title {
-      font-size: 2.3rem;
+    .hero-cubes {
+      display: inline-flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .mini-cube {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+    }
+
+    .hero-title {
+      font-size: 2.4rem;
       font-weight: 900;
-      letter-spacing: 1px;
-      background: linear-gradient(180deg, #ffe28a 0%, #f0932b 100%);
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #60a5fa, #c084fc, #fbbf24);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
     }
 
-    .mode-cards {
+    .mode-list {
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -93,103 +109,167 @@
     }
 
     .mode-card {
-      background: linear-gradient(145deg, #6b432a, #422515);
-      border: 2px solid #8c5a3c;
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
       position: relative;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
       overflow: hidden;
     }
 
-    .mode-card:active {
-      transform: scale(0.97);
-      border-color: var(--accent-glow);
+    .mode-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    .mode-card.blast-card::before {
+      background: var(--blast-grad);
+    }
+    .mode-card.crush-card::before {
+      background: var(--crush-grad);
     }
 
-    .mode-header {
+    .mode-card:active {
+      transform: scale(0.975);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .card-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mode-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+    .blast-card .mode-icon {
+      background: var(--blast-grad);
+    }
+    .crush-card .mode-icon {
+      background: var(--crush-grad);
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .mode-name {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: #fff;
     }
 
-    .badge {
-      background: rgba(242, 166, 59, 0.22);
-      border: 1px solid #f2a63b;
-      color: #ffd56b;
-      font-size: 0.72rem;
-      font-weight: 700;
+    .resume-pill {
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      font-size: 0.7rem;
+      font-weight: 800;
       padding: 4px 10px;
       border-radius: 99px;
+      letter-spacing: 0.4px;
     }
 
     .mode-desc {
       font-size: 0.88rem;
       color: var(--text-muted);
-      line-height: 1.4;
-      margin-bottom: 12px;
+      line-height: 1.45;
+      margin-bottom: 14px;
     }
 
-    .mode-stats {
+    .card-footer {
       display: flex;
-      gap: 14px;
-      font-size: 0.8rem;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
       font-weight: 700;
-      color: #ffdf9e;
+      color: #e2e8f0;
     }
 
+    .play-cta {
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .blast-card .play-cta {
+      background: var(--blast-grad);
+    }
+    .crush-card .play-cta {
+      background: var(--crush-grad);
+    }
+
+    /* OYUN İÇİ ÜST BAR */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 4px;
+      padding: 10px 2px;
       gap: 8px;
     }
 
     .icon-btn {
       width: 42px;
       height: 42px;
-      border-radius: 13px;
-      border: 1.5px solid #8a583a;
-      background: linear-gradient(180deg, #694128, #452716);
-      color: #ffe8c2;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.8);
+      color: #f1f5f9;
       font-size: 1.15rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
     .icon-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.92);
     }
 
-    .score-cluster {
+    .score-pill {
       display: flex;
       align-items: center;
-      gap: 14px;
-      background: rgba(33, 18, 10, 0.65);
-      border: 1.5px solid #75492e;
-      padding: 6px 16px;
+      gap: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 18px;
       border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
-    .stat-item {
+    .stat-box {
       text-align: center;
     }
 
     .stat-label {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: var(--text-muted);
@@ -204,7 +284,7 @@
     }
 
     .stat-val.gold {
-      color: #ffd56b;
+      color: var(--gold);
     }
 
     .canvas-wrap {
@@ -219,17 +299,23 @@
 
     canvas {
       display: block;
-      border-radius: 16px;
-      box-shadow: var(--shadow);
+      border-radius: 18px;
       touch-action: none;
     }
 
-    /* OYUN SONU OVERLAY */
+    .controls-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 6px 0 8px;
+    }
+
+    /* OYUN SONU MODALI */
     #gameover-modal {
       position: absolute;
       inset: 0;
-      background: rgba(20, 10, 5, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(9, 13, 24, 0.84);
+      backdrop-filter: blur(8px);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -245,44 +331,46 @@
     .modal-card {
       width: 100%;
       max-width: 340px;
-      background: linear-gradient(160deg, #643d25, #3a2012);
-      border: 2px solid #9c6744;
-      border-radius: 24px;
-      padding: 26px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
 
     .modal-title {
-      font-size: 1.8rem;
+      font-size: 1.75rem;
       font-weight: 900;
-      color: #ffd56b;
-      margin-bottom: 10px;
+      color: #f8fafc;
+      margin-bottom: 8px;
     }
 
     .modal-score {
-      font-size: 2.6rem;
+      font-size: 2.8rem;
       font-weight: 900;
-      color: #fff;
-      margin: 10px 0 4px;
+      background: linear-gradient(90deg, #60a5fa, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 8px 0 4px;
     }
 
     .modal-best {
       font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .btn-primary {
       width: 100%;
       padding: 14px;
-      border-radius: 14px;
+      border-radius: 16px;
       border: none;
-      background: linear-gradient(180deg, #ffbe44, #e07c18);
-      color: #2c1506;
+      background: var(--blast-grad);
+      color: #fff;
       font-size: 1.05rem;
-      font-weight: 900;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(224, 124, 24, 0.45);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
       margin-bottom: 10px;
     }
     .btn-primary:active {
@@ -292,21 +380,13 @@
     .btn-secondary {
       width: 100%;
       padding: 12px;
-      border-radius: 14px;
-      border: 1.5px solid #8a583a;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.06);
-      color: #ffe8c2;
+      color: #e2e8f0;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .controls-hint {
-      text-align: center;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      padding: 6px 0 8px;
-      opacity: 0.85;
     }
   </style>
 </head>
@@ -314,36 +394,48 @@
   <div id="app">
     <!-- ANA MENÜ -->
     <div id="menu-screen" class="screen active">
-      <div class="logo-box">
-        <div class="logo-title">BLOCK DUO</div>
+      <div class="hero-header">
+        <div class="hero-cubes">
+          <div class="mini-cube" style="background:#38bdf8;"></div>
+          <div class="mini-cube" style="background:#a855f7;"></div>
+          <div class="mini-cube" style="background:#fbbf24;"></div>
+          <div class="mini-cube" style="background:#f43f5e;"></div>
+        </div>
+        <div class="hero-title">BLOCK DUO</div>
       </div>
 
-      <div class="mode-cards">
-        <div class="mode-card" id="btn-start-blast">
-          <div class="mode-header">
-            <span class="mode-name">Block Blast</span>
-            <span class="badge" id="blast-resume-badge" style="display:none;">DEVAM ET</span>
+      <div class="mode-list">
+        <div class="mode-card blast-card" id="btn-start-blast">
+          <div class="card-top">
+            <div class="mode-icon">❖</div>
+            <div class="card-title-wrap">
+              <span class="mode-name">Block Blast</span>
+              <span class="resume-pill" id="blast-resume-badge" style="display:none;">DEVAM ET</span>
+            </div>
           </div>
           <div class="mode-desc">
-            8×8 tahtaya blokları yerleştir, satır ve sütunları patlat, seri kombolar ve mükemmel yerleşim bonusları topla.
+            8×8 renkli ızgarada blokları yerleştir, satır ve sütunları patlat, seri kombolar ve mükemmel hamle bonusları topla.
           </div>
-          <div class="mode-stats">
-            <span>👑 Rekor: <span id="menu-blast-best">0</span></span>
-            <span id="menu-blast-saved" style="display:none;">• Kayıtlı: <span id="menu-blast-cur">0</span></span>
+          <div class="card-footer">
+            <span>👑 Rekor: <span id="menu-blast-best">0</span> <span id="menu-blast-saved" style="display:none;color:#6ee7b7;">• Kayıtlı: <span id="menu-blast-cur">0</span></span></span>
+            <span class="play-cta">OYNA →</span>
           </div>
         </div>
 
-        <div class="mode-card" id="btn-start-crush">
-          <div class="mode-header">
-            <span class="mode-name">Block Crush</span>
-            <span class="badge" id="crush-resume-badge" style="display:none;">DEVAM ET</span>
+        <div class="mode-card crush-card" id="btn-start-crush">
+          <div class="card-top">
+            <div class="mode-icon">▼</div>
+            <div class="card-title-wrap">
+              <span class="mode-name">Block Crush</span>
+              <span class="resume-pill" id="crush-resume-badge" style="display:none;">DEVAM ET</span>
+            </div>
           </div>
           <div class="mode-desc">
-            Yukarıdan süzülen blokları yönlendir; zemine değdiğinde parçalar bölünerek boşluklara aksın ve maden katmanlarını kır!
+            Yukarıdan süzülen blokları yönlendir; zemine temas ettiği anda parçalar bölünerek boşluklara aksın ve katmanları kır!
           </div>
-          <div class="mode-stats">
-            <span>👑 Rekor: <span id="menu-crush-best">0</span></span>
-            <span id="menu-crush-saved" style="display:none;">• Seviye: <span id="menu-crush-lvl">1</span></span>
+          <div class="card-footer">
+            <span>👑 Rekor: <span id="menu-crush-best">0</span> <span id="menu-crush-saved" style="display:none;color:#6ee7b7;">• Seviye: <span id="menu-crush-lvl">1</span></span></span>
+            <span class="play-cta">OYNA →</span>
           </div>
         </div>
       </div>
@@ -353,12 +445,12 @@
     <div id="blast-screen" class="screen">
       <div class="top-bar">
         <button class="icon-btn" id="blast-back" title="Ana Menü">←</button>
-        <div class="score-cluster">
-          <div class="stat-item">
+        <div class="score-pill">
+          <div class="stat-box">
             <div class="stat-label">Skor</div>
             <div class="stat-val" id="blast-score">0</div>
           </div>
-          <div class="stat-item">
+          <div class="stat-box">
             <div class="stat-label">Rekor</div>
             <div class="stat-val gold" id="blast-best">0</div>
           </div>
@@ -377,16 +469,16 @@
     <div id="crush-screen" class="screen">
       <div class="top-bar">
         <button class="icon-btn" id="crush-back" title="Ana Menü">←</button>
-        <div class="score-cluster">
-          <div class="stat-item">
+        <div class="score-pill">
+          <div class="stat-box">
             <div class="stat-label">Süre</div>
             <div class="stat-val" id="crush-time">300</div>
           </div>
-          <div class="stat-item">
+          <div class="stat-box">
             <div class="stat-label">Skor</div>
             <div class="stat-val" id="crush-score">0</div>
           </div>
-          <div class="stat-item">
+          <div class="stat-box">
             <div class="stat-label">Seviye</div>
             <div class="stat-val gold" id="crush-level">1</div>
           </div>
@@ -459,13 +551,13 @@
           localStorage.setItem('blockduo_sound', enabled ? '1' : '0');
           return enabled;
         },
-        pick: () => playTone(340, 'triangle', 0.06, 0.12, 480),
-        place: () => playTone(190, 'sine', 0.09, 0.18, 110),
-        move: () => playTone(260, 'sine', 0.03, 0.05, 290),
-        rotate: () => playTone(420, 'triangle', 0.06, 0.1, 560),
-        split: () => playTone(280, 'sine', 0.08, 0.1, 160),
+        pick: () => playTone(360, 'triangle', 0.06, 0.12, 520),
+        place: () => playTone(210, 'sine', 0.08, 0.16, 120),
+        move: () => playTone(280, 'sine', 0.025, 0.05, 320),
+        rotate: () => playTone(440, 'triangle', 0.055, 0.1, 600),
+        split: () => playTone(300, 'sine', 0.075, 0.1, 170),
         clear: (combo = 1) => {
-          const base = 360 + Math.min(combo, 6) * 55;
+          const base = 380 + Math.min(combo, 6) * 55;
           playTone(base, 'triangle', 0.16, 0.16, base * 1.35, 0);
           playTone(base * 1.25, 'sine', 0.22, 0.14, base * 1.6, 0.06);
         },
@@ -481,63 +573,49 @@
       };
     })();
 
-    /* ==================== ORTAK ÇİZİM & EFEKT YARDIMCILARI ==================== */
+    /* ==================== CANLI MODERN RENK PALETİ & 3D PARLAK BLOK ÇİZİMİ ==================== */
     const PALETTE = {
-      red:    { top: '#ee7b5d', main: '#d85a3a', dark: '#9c361d', border: '#6e210e' },
-      green:  { top: '#94c767', main: '#72a846', dark: '#4c7828', border: '#315216' },
-      lgreen: { top: '#b8e094', main: '#96c46e', dark: '#6a9447', border: '#48692c' },
-      yellow: { top: '#f7d86c', main: '#e6be45', dark: '#b38e22', border: '#7a5e0e' },
-      orange: { top: '#ffa94d', main: '#f28d27', dark: '#bd630b', border: '#803f03' },
-      blue:   { top: '#64b5f6', main: '#3b8ed9', dark: '#1e63a3', border: '#103e6b' },
-      purple: { top: '#ba68c8', main: '#9847a6', dark: '#692675', border: '#44124d' }
+      cyan:   { top: '#7dd3fc', main: '#0ea5e9', dark: '#0369a1', glow: 'rgba(14, 165, 233, 0.45)' },
+      purple: { top: '#d8b4fe', main: '#a855f7', dark: '#6b21a8', glow: 'rgba(168, 85, 247, 0.45)' },
+      coral:  { top: '#fda4af', main: '#f43f5e', dark: '#be123c', glow: 'rgba(244, 63, 94, 0.45)' },
+      emerald:{ top: '#6ee7b7', main: '#10b981', dark: '#047857', glow: 'rgba(16, 185, 129, 0.45)' },
+      amber:  { top: '#fde047', main: '#f59e0b', dark: '#b45309', glow: 'rgba(245, 158, 11, 0.45)' },
+      indigo: { top: '#a5b4fc', main: '#6366f1', dark: '#3730a3', glow: 'rgba(99, 102, 241, 0.45)' },
+      orange: { top: '#fdba74', main: '#f97316', dark: '#c2410c', glow: 'rgba(249, 115, 22, 0.45)' }
     };
     const COLOR_KEYS = Object.keys(PALETTE);
 
-    function drawBevelBlock(ctx, x, y, size, colorKey, alpha = 1) {
-      const c = PALETTE[colorKey] || PALETTE.orange;
-      const pad = Math.max(1, size * 0.04);
+    function drawModernBlock(ctx, x, y, size, colorKey, alpha = 1) {
+      const c = PALETTE[colorKey] || PALETTE.cyan;
+      const pad = Math.max(1.2, size * 0.045);
       const bx = x + pad;
       const by = y + pad;
       const bs = size - pad * 2;
+      const r = Math.max(3, bs * 0.22);
       const bev = Math.max(2.5, bs * 0.16);
-      const r = Math.max(2, bs * 0.12);
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      ctx.fillStyle = c.main;
+      // Ana gövde gradyanı
+      const grad = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+      grad.addColorStop(0, c.top);
+      grad.addColorStop(0.35, c.main);
+      grad.addColorStop(1, c.dark);
+
+      ctx.fillStyle = grad;
       roundRect(ctx, bx, by, bs, bs, r);
       ctx.fill();
 
-      // Üst ve sol parlak eğim
-      ctx.fillStyle = c.top;
-      ctx.beginPath();
-      ctx.moveTo(bx + r, by);
-      ctx.lineTo(bx + bs - r, by);
-      ctx.lineTo(bx + bs - bev, by + bev);
-      ctx.lineTo(bx + bev, by + bev);
-      ctx.lineTo(bx + bev, by + bs - bev);
-      ctx.lineTo(bx, by + bs - r);
-      ctx.lineTo(bx, by + r);
-      ctx.closePath();
+      // İç parlak cam yüzeyi
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      roundRect(ctx, bx + bev * 0.65, by + bev * 0.65, bs - bev * 1.3, (bs - bev * 1.3) * 0.46, r * 0.6);
       ctx.fill();
 
-      // Alt ve sağ koyu eğim
-      ctx.fillStyle = c.dark;
-      ctx.beginPath();
-      ctx.moveTo(bx + bs, by + r);
-      ctx.lineTo(bx + bs, by + bs - r);
-      ctx.lineTo(bx + bs - r, by + bs);
-      ctx.lineTo(bx + r, by + bs);
-      ctx.lineTo(bx + bev, by + bs - bev);
-      ctx.lineTo(bx + bs - bev, by + bs - bev);
-      ctx.lineTo(bx + bs - bev, by + bev);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = c.border;
+      // İnce parlak kenar çizgisi
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
       ctx.lineWidth = 1;
-      roundRect(ctx, bx, by, bs, bs, r);
+      roundRect(ctx, bx + 0.5, by + 0.5, bs - 1, bs - 1, r);
       ctx.stroke();
 
       ctx.restore();
@@ -567,8 +645,8 @@
       }
       ctx.closePath();
       ctx.fillStyle = color;
-      ctx.shadowColor = '#ffae00';
-      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = 12;
       ctx.fill();
       ctx.restore();
     }
@@ -642,7 +720,7 @@
     }
 
     /* ========================================================================
-       1. OYUN: BLOCK BLAST (8x8 IZGARA, AKILLI RNG, POST-PLACE YILDIZ, KOMBO)
+       1. OYUN: BLOCK BLAST
     ======================================================================== */
     const BlastGame = (() => {
       const GRID_SIZE = 8;
@@ -713,7 +791,7 @@
 
       function resize() {
         const wrap = canvas.parentElement;
-        const w = Math.min(wrap.clientWidth, 460);
+        const w = Math.min(wrap.clientWidth, 450);
         const h = wrap.clientHeight;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = w * dpr;
@@ -722,12 +800,12 @@
         canvas.style.height = h + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const maxBoardW = w - 24;
+        const maxBoardW = w - 20;
         const maxBoardH = h * 0.66;
         cellSize = Math.floor(Math.min(maxBoardW, maxBoardH) / GRID_SIZE);
         const boardPx = cellSize * GRID_SIZE;
         boardX = Math.floor((w - boardPx) / 2);
-        boardY = Math.floor(Math.max(12, (h * 0.68 - boardPx) / 2));
+        boardY = Math.floor(Math.max(10, (h * 0.68 - boardPx) / 2));
         trayY = boardY + boardPx + Math.max(18, (h - (boardY + boardPx)) * 0.45);
       }
 
@@ -855,7 +933,7 @@
       function spawnBurst(r, c, colorKey) {
         const cx = boardX + c * cellSize + cellSize / 2;
         const cy = boardY + r * cellSize + cellSize / 2;
-        const col = (PALETTE[colorKey] || PALETTE.orange).top;
+        const col = (PALETTE[colorKey] || PALETTE.cyan).top;
         for (let i = 0; i < 7; i++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 60 + Math.random() * 140;
@@ -871,7 +949,7 @@
         }
       }
 
-      function addFloatingText(text, x, y, color = '#ffd56b', size = 20) {
+      function addFloatingText(text, x, y, color = '#fde047', size = 20) {
         floatingTexts.push({ text, x, y, color, size, life: 1.05, maxLife: 1.05 });
       }
 
@@ -889,7 +967,6 @@
         tray[pieceIdx] = null;
 
         let gained = piece.cells.length * 2;
-        const centerX = boardX + (startC + 1) * cellSize;
         const centerY = boardY + (startR + 1) * cellSize;
 
         if (isOptimal) {
@@ -903,7 +980,7 @@
               maxLife: 0.85
             });
           }
-          addFloatingText('★ MÜKEMMEL HAMLE! +25', canvas.clientWidth / 2, centerY - 18, '#ffe066', 18);
+          addFloatingText('★ MÜKEMMEL HAMLE! +25', canvas.clientWidth / 2, centerY - 18, '#fde047', 18);
         } else {
           Sound.place();
         }
@@ -943,15 +1020,15 @@
 
           if (totalLines >= 2) {
             const label = totalLines === 2 ? 'ÇİFTE PATLAMA!' : totalLines === 3 ? 'ÜÇLÜ PATLAMA!' : 'MEGA PATLAMA!';
-            addFloatingText(`${label} +${lineBase}`, canvas.clientWidth / 2, boardY + cellSize * 3.5, '#7bed9f', 22);
+            addFloatingText(`${label} +${lineBase}`, canvas.clientWidth / 2, boardY + cellSize * 3.5, '#6ee7b7', 22);
           }
           if (streak > 1) {
-            addFloatingText(`SERİ x${streak} (+${streakBonus})`, canvas.clientWidth / 2, boardY + cellSize * 4.5, '#ff9f43', 19);
+            addFloatingText(`SERİ x${streak} (+${streakBonus})`, canvas.clientWidth / 2, boardY + cellSize * 4.5, '#fb923c', 19);
           }
 
           if (grid.every(row => row.every(v => v === null))) {
             gained += 300;
-            addFloatingText('TAM TEMİZLİK! +300', canvas.clientWidth / 2, boardY + cellSize * 2.5, '#ffd56b', 24);
+            addFloatingText('TAM TEMİZLİK! +300', canvas.clientWidth / 2, boardY + cellSize * 2.5, '#fde047', 24);
           }
         } else {
           streak = 0;
@@ -1074,24 +1151,25 @@
         const h = canvas.clientHeight;
         ctx.clearRect(0, 0, w, h);
 
+        // Modern Koyu Lacivert Glassmorphism Tahta Çerçevesi
         const boardPx = cellSize * GRID_SIZE;
-        ctx.fillStyle = '#3b2112';
-        roundRect(ctx, boardX - 8, boardY - 8, boardPx + 16, boardPx + 16, 16);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        roundRect(ctx, boardX - 8, boardY - 8, boardPx + 16, boardPx + 16, 18);
         ctx.fill();
-        ctx.strokeStyle = '#7c4d30';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 2;
         ctx.stroke();
 
         for (let r = 0; r < GRID_SIZE; r++) {
           for (let c = 0; c < GRID_SIZE; c++) {
             const x = boardX + c * cellSize;
             const y = boardY + r * cellSize;
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#2b170c' : '#311b0e';
-            roundRect(ctx, x + 2, y + 2, cellSize - 4, cellSize - 4, 5);
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.7)' : 'rgba(23, 32, 50, 0.7)';
+            roundRect(ctx, x + 2, y + 2, cellSize - 4, cellSize - 4, 6);
             ctx.fill();
 
             if (grid[r][c]) {
-              drawBevelBlock(ctx, x, y, cellSize, grid[r][c], 1);
+              drawModernBlock(ctx, x, y, cellSize, grid[r][c], 1);
             }
           }
         }
@@ -1102,27 +1180,27 @@
           for (const [dr, dc] of piece.cells) {
             const x = boardX + (hoverPos.c + dc) * cellSize;
             const y = boardY + (hoverPos.r + dr) * cellSize;
-            drawBevelBlock(ctx, x, y, cellSize, piece.color, 0.45);
+            drawModernBlock(ctx, x, y, cellSize, piece.color, 0.45);
           }
 
           if (clearPreview.rows.length > 0 || clearPreview.cols.length > 0) {
             const pulse = 0.55 + Math.sin(ts * 0.014) * 0.35;
             ctx.save();
-            ctx.strokeStyle = `rgba(255, 224, 102, ${pulse})`;
-            ctx.fillStyle = `rgba(255, 213, 79, ${pulse * 0.28})`;
+            ctx.strokeStyle = `rgba(253, 224, 71, ${pulse})`;
+            ctx.fillStyle = `rgba(250, 204, 21, ${pulse * 0.26})`;
             ctx.lineWidth = 3.5;
-            ctx.shadowColor = '#ffd54f';
-            ctx.shadowBlur = 14;
+            ctx.shadowColor = '#fde047';
+            ctx.shadowBlur = 16;
 
             clearPreview.rows.forEach(r => {
               const ry = boardY + r * cellSize + 1;
-              roundRect(ctx, boardX + 1, ry, boardPx - 2, cellSize - 2, 6);
+              roundRect(ctx, boardX + 1, ry, boardPx - 2, cellSize - 2, 8);
               ctx.fill();
               ctx.stroke();
             });
             clearPreview.cols.forEach(c => {
               const cx = boardX + c * cellSize + 1;
-              roundRect(ctx, cx, boardY + 1, cellSize - 2, boardPx - 2, 6);
+              roundRect(ctx, cx, boardY + 1, cellSize - 2, boardPx - 2, 8);
               ctx.fill();
               ctx.stroke();
             });
@@ -1145,7 +1223,7 @@
           const cy = boardY + st.r * cellSize + cellSize / 2;
           ctx.save();
           ctx.globalAlpha = Math.max(0, alpha);
-          drawStarShape(ctx, cx, cy, 5, cellSize * 0.36 * scale, cellSize * 0.16 * scale, '#fff3b0');
+          drawStarShape(ctx, cx, cy, 5, cellSize * 0.36 * scale, cellSize * 0.16 * scale, '#fef08a');
           ctx.restore();
         }
 
@@ -1163,7 +1241,7 @@
           const playable = canFitAnywhere(piece.cells);
 
           for (const [dr, dc] of piece.cells) {
-            drawBevelBlock(ctx, ox + dc * miniSize, oy + dr * miniSize, miniSize, piece.color, playable ? 1 : 0.35);
+            drawModernBlock(ctx, ox + dc * miniSize, oy + dr * miniSize, miniSize, piece.color, playable ? 1 : 0.35);
           }
         }
 
@@ -1174,7 +1252,7 @@
           const ox = dragging.x - (bounds.cols * cellSize) / 2;
           const oy = dragging.y - (bounds.rows * cellSize) / 2;
           for (const [dr, dc] of piece.cells) {
-            drawBevelBlock(ctx, ox + dc * cellSize, oy + dr * cellSize, cellSize, piece.color, 0.95);
+            drawModernBlock(ctx, ox + dc * cellSize, oy + dr * cellSize, cellSize, piece.color, 0.95);
           }
         }
 
@@ -1209,7 +1287,7 @@
           ctx.globalAlpha = Math.min(1, ft.life * 1.6);
           ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#1f0e05';
+          ctx.fillStyle = '#090d16';
           ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, ft.x, ft.y);
@@ -1264,19 +1342,19 @@
     })();
 
     /* ========================================================================
-       2. OYUN: BLOCK CRUSH (YUKARIDAN AKAN, ANINDA BÖLÜNEN, 60FPS AKIŞKAN)
+       2. OYUN: BLOCK CRUSH (RENKLİ MODERN TEMA + AKICI FİZİK + BÖLÜNME)
     ======================================================================== */
     const CrushGame = (() => {
       const COLS = 12;
       const ROWS = 22;
       const TETROMINOES = [
-        { cells: [[0,0],[0,1],[1,0],[1,1]], color: 'yellow' },
-        { cells: [[0,0],[0,1],[0,2],[0,3]], color: 'orange' },
+        { cells: [[0,0],[0,1],[1,0],[1,1]], color: 'amber' },
+        { cells: [[0,0],[0,1],[0,2],[0,3]], color: 'cyan' },
         { cells: [[0,0],[1,0],[2,0],[2,1]], color: 'orange' },
-        { cells: [[0,1],[1,1],[2,1],[2,0]], color: 'red' },
-        { cells: [[0,1],[1,0],[1,1],[1,2]], color: 'green' },
-        { cells: [[0,1],[0,2],[1,0],[1,1]], color: 'lgreen' },
-        { cells: [[0,0],[0,1],[1,1],[1,2]], color: 'blue' }
+        { cells: [[0,1],[1,1],[2,1],[2,0]], color: 'coral' },
+        { cells: [[0,1],[1,0],[1,1],[1,2]], color: 'purple' },
+        { cells: [[0,1],[0,2],[1,0],[1,1]], color: 'emerald' },
+        { cells: [[0,0],[0,1],[1,1],[1,2]], color: 'indigo' }
       ];
 
       const canvas = document.getElementById('crush-canvas');
@@ -1353,7 +1431,7 @@
 
           for (let c = 0; c < COLS; c++) {
             if (Math.abs(c - center) > tunnelHalf) {
-              grid[r][c] = (r === startRow + 3) ? 'yellow' : 'orange';
+              grid[r][c] = (r === startRow + 3) ? 'amber' : 'indigo';
             }
           }
         }
@@ -1416,7 +1494,6 @@
           color: active.color
         }));
 
-        // En alttaki karelerden başlayarak boşluk analizi yap
         placed.sort((a, b) => b.r - a.r);
 
         const tempGrid = grid.map(row => [...row]);
@@ -1436,7 +1513,7 @@
               c: cell.c,
               y: cell.r,
               targetR: targetR,
-              vy: 14,
+              vy: 15,
               color: cell.color
             });
           } else {
@@ -1449,7 +1526,7 @@
           if (splitCount >= 3) {
             const bonus = splitCount * 6;
             score += bonus;
-            addFloatingText(`BÖLÜNME DOLGUSU +${bonus}`, canvas.clientWidth / 2, boardY + cellSize * 6, '#7bed9f', 18);
+            addFloatingText(`BÖLÜNME DOLGUSU +${bonus}`, canvas.clientWidth / 2, boardY + cellSize * 6, '#6ee7b7', 18);
           }
         } else {
           Sound.place();
@@ -1483,23 +1560,22 @@
           Sound.clear(streak + clearedRows - 1);
 
           if (clearedRows >= 2) {
-            addFloatingText(`${clearedRows}x KATMAN KIRILDI! +${basePts}`, canvas.clientWidth / 2, boardY + cellSize * 8, '#ffd56b', 20);
+            addFloatingText(`${clearedRows}x KATMAN KIRILDI! +${basePts}`, canvas.clientWidth / 2, boardY + cellSize * 8, '#fde047', 20);
           }
           if (streak > 1) {
-            addFloatingText(`KAZI SERİSİ x${streak} (+${streakPts})`, canvas.clientWidth / 2, boardY + cellSize * 9.5, '#ff9f43', 18);
+            addFloatingText(`KAZI SERİSİ x${streak} (+${streakPts})`, canvas.clientWidth / 2, boardY + cellSize * 9.5, '#fb923c', 18);
           }
         } else {
           streak = 0;
         }
 
-        // Alt 6 satır tamamen temizlendiyse sonraki seviyeye geç
         const bottomClear = grid.slice(ROWS - 6).every(row => row.every(v => v === null));
         if (bottomClear) {
           level++;
           timeLeft = Math.min(300, timeLeft + 45);
           score += 150;
           Sound.perfect();
-          addFloatingText(`SEVİYE ${level}! +150`, canvas.clientWidth / 2, boardY + cellSize * 7, '#ffe066', 24);
+          addFloatingText(`SEVİYE ${level}! +150`, canvas.clientWidth / 2, boardY + cellSize * 7, '#fde047', 24);
           buildLevelTunnel(level);
         }
 
@@ -1515,7 +1591,7 @@
       function spawnBurst(r, c, colorKey) {
         const cx = boardX + c * cellSize + cellSize / 2;
         const cy = boardY + r * cellSize + cellSize / 2;
-        const col = (PALETTE[colorKey] || PALETTE.orange).top;
+        const col = (PALETTE[colorKey] || PALETTE.cyan).top;
         for (let i = 0; i < 6; i++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 50 + Math.random() * 120;
@@ -1531,7 +1607,7 @@
         }
       }
 
-      function addFloatingText(text, x, y, color = '#ffd56b', size = 19) {
+      function addFloatingText(text, x, y, color = '#fde047', size = 19) {
         floatingTexts.push({ text, x, y, color, size, life: 1.0, maxLife: 1.0 });
       }
 
@@ -1561,7 +1637,6 @@
         }
       }
 
-      /* KONTROLLER: SAĞA/SOLA YÖNLENDİRME + PARMAĞI KALDIRMADAN AŞAĞI HIZLANMA KİLİDİ */
       let touchStart = null;
       let lastStepX = 0;
       let verticalLocked = false;
@@ -1584,7 +1659,6 @@
         const totalDy = t.clientY - touchStart.y;
         const stepDx = t.clientX - lastStepX;
 
-        // Parmağı kaldırmadan aşağı doğru belirgin çekişte yatay ekseni kilitle ve hızlan
         if (!verticalLocked && totalDy > 28 && Math.abs(totalDy) > Math.abs(t.clientX - touchStart.x) * 0.85) {
           verticalLocked = true;
           softDrop = true;
@@ -1637,7 +1711,6 @@
         const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
         lastTs = ts;
 
-        // Süre sayacı
         if (active || fallingSplits.length > 0) {
           timeLeft -= dt;
           timerAccum += dt;
@@ -1654,7 +1727,6 @@
           }
         }
 
-        // Aktif parçanın pürüzsüz düşüşü
         if (active) {
           const baseSpeed = 2.4 + (level - 1) * 0.45;
           const speed = softDrop ? Math.max(18, baseSpeed * 5.2) : baseSpeed;
@@ -1670,17 +1742,15 @@
             lockAndSplitActive();
           }
 
-          // Yatay kaymada pürüzsüz interpolasyon
           if (active) {
             visualX += (active.col - visualX) * Math.min(1, dt * 28);
           }
         }
 
-        // Bölünen parçaların ivmeli yerçekimi düşüşü
         if (fallingSplits.length > 0) {
           for (let i = fallingSplits.length - 1; i >= 0; i--) {
             const f = fallingSplits[i];
-            f.vy += 58 * dt;
+            f.vy += 60 * dt;
             f.y += f.vy * dt;
             if (f.y >= f.targetR) {
               grid[f.targetR][f.c] = f.color;
@@ -1699,13 +1769,13 @@
         const boardW = cellSize * COLS;
         const boardH = cellSize * ROWS;
 
-        // Üst 5'li Parça Sırası Tepsisi
+        // Üst 5'li Parça Sırası Tepsisi (Modern Cam)
         const qBoxW = boardW;
-        ctx.fillStyle = '#4e2e1b';
-        roundRect(ctx, boardX, 4, qBoxW, queueH - 4, 12);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        roundRect(ctx, boardX, 4, qBoxW, queueH - 4, 14);
         ctx.fill();
-        ctx.strokeStyle = '#8b5a3c';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
         const slotW = qBoxW / 5;
@@ -1716,7 +1786,7 @@
           const sy = 9;
           const sw = slotW - 8;
           const sh = queueH - 14;
-          ctx.fillStyle = i === 0 ? 'rgba(255, 213, 107, 0.16)' : 'rgba(28, 14, 7, 0.55)';
+          ctx.fillStyle = i === 0 ? 'rgba(56, 189, 248, 0.18)' : 'rgba(30, 41, 59, 0.55)';
           roundRect(ctx, sx, sy, sw, sh, 8);
           ctx.fill();
 
@@ -1728,48 +1798,45 @@
           const ox = sx + (sw - (maxC + 1) * qMini) / 2;
           const oy = sy + (sh - (maxR + 1) * qMini) / 2;
           for (const [r, c] of qp.cells) {
-            drawBevelBlock(ctx, ox + c * qMini, oy + r * qMini, qMini, qp.color, 1);
+            drawModernBlock(ctx, ox + c * qMini, oy + r * qMini, qMini, qp.color, 1);
           }
         }
 
-        // Ana Ahşap Kuyu Arka Planı
-        ctx.fillStyle = '#361e10';
-        roundRect(ctx, boardX - 5, boardY - 5, boardW + 10, boardH + 10, 12);
+        // Ana Oyun Kuyusu
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        roundRect(ctx, boardX - 5, boardY - 5, boardW + 10, boardH + 10, 14);
         ctx.fill();
-        ctx.strokeStyle = '#8b5a3c';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 2;
         ctx.stroke();
 
         for (let c = 0; c < COLS; c++) {
-          ctx.fillStyle = c % 2 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.06)';
+          ctx.fillStyle = c % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.12)';
           ctx.fillRect(boardX + c * cellSize, boardY, cellSize, boardH);
         }
 
-        // Sabit Taşlar
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             if (grid[r][c]) {
-              drawBevelBlock(ctx, boardX + c * cellSize, boardY + r * cellSize, cellSize, grid[r][c], 1);
+              drawModernBlock(ctx, boardX + c * cellSize, boardY + r * cellSize, cellSize, grid[r][c], 1);
             }
           }
         }
 
-        // Bölünerek Düşen Kareler
         for (const f of fallingSplits) {
-          drawBevelBlock(ctx, boardX + f.c * cellSize, boardY + f.y * cellSize, cellSize, f.color, 1);
+          drawModernBlock(ctx, boardX + f.c * cellSize, boardY + f.y * cellSize, cellSize, f.color, 1);
         }
 
-        // Aktif Parça ve Orijinal Formlu Hayalet Önizleme
         if (active) {
           const ghostR = getGhostRow();
           ctx.save();
-          ctx.strokeStyle = 'rgba(255, 240, 200, 0.55)';
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
           ctx.setLineDash([4, 3]);
           ctx.lineWidth = 1.6;
           for (const [dr, dc] of active.cells) {
             const gx = boardX + (active.col + dc) * cellSize + 2;
             const gy = boardY + (ghostR + dr) * cellSize + 2;
-            roundRect(ctx, gx, gy, cellSize - 4, cellSize - 4, 4);
+            roundRect(ctx, gx, gy, cellSize - 4, cellSize - 4, 5);
             ctx.stroke();
           }
           ctx.restore();
@@ -1777,11 +1844,10 @@
           for (const [dr, dc] of active.cells) {
             const px = boardX + (visualX + dc) * cellSize;
             const py = boardY + (active.row + dr) * cellSize;
-            drawBevelBlock(ctx, px, py, cellSize, active.color, 1);
+            drawModernBlock(ctx, px, py, cellSize, active.color, 1);
           }
         }
 
-        // Parçacıklar
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= dt;
@@ -1799,7 +1865,6 @@
           ctx.restore();
         }
 
-        // Uçan Bonus Yazıları
         for (let i = floatingTexts.length - 1; i >= 0; i--) {
           const ft = floatingTexts[i];
           ft.life -= dt;
@@ -1812,7 +1877,7 @@
           ctx.globalAlpha = Math.min(1, ft.life * 1.6);
           ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#1f0e05';
+          ctx.fillStyle = '#090d16';
           ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, ft.x, ft.y);
